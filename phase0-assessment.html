@@ -1,0 +1,774 @@
+<title>Phase 0 — Forensic Document Intelligence Platform · Assessment & Plan</title>
+<style>
+  :root{
+    --ground:#ECEFF3;      /* cool pale blue-grey archival paper */
+    --surface:#F8FAFB;
+    --panel:#E4E9EF;
+    --ink:#141B26;         /* deep ink */
+    --muted:#5A6676;
+    --faint:#8793A2;
+    --line:#CBD4DE;
+    --line-strong:#AEBAC7;
+    --accent:#0E6A6E;      /* petrol ink-teal — structure, links, active */
+    --accent-soft:rgba(14,106,110,.09);
+    --seal:#B23A3A;        /* seal red — risk / missing / signal only */
+    --seal-soft:rgba(178,58,58,.10);
+    --green:#2E7D5B;
+    --green-soft:rgba(46,125,91,.12);
+    --amber:#9C6A12;
+    --amber-soft:rgba(156,106,18,.14);
+    --red:#B23A3A;
+    --red-soft:rgba(178,58,58,.12);
+    --mono:"Cascadia Code","Cascadia Mono",ui-monospace,"SF Mono",Consolas,"Liberation Mono",Menlo,monospace;
+    --sans:system-ui,"Segoe UI",Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --measure:70ch;
+    --rail:300px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0}
+  .doc{
+    background:var(--ground);color:var(--ink);
+    font-family:var(--sans);font-size:16px;line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  .doc::selection,.doc ::selection{background:var(--accent);color:#fff}
+
+  /* ---------- layout shell ---------- */
+  .shell{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:0;max-width:1400px;margin:0 auto}
+  .index{
+    position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+    border-right:1px solid var(--line);padding:30px 22px 48px;background:var(--ground);
+  }
+  .main{padding:0 clamp(20px,4vw,64px) 120px;min-width:0}
+
+  /* ---------- index / case-file nav ---------- */
+  .index .brandtag{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .index .brandsub{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.08em;margin-top:6px;line-height:1.5}
+  .index hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+  .index .navlabel{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+  .toc{list-style:none;margin:0;padding:0}
+  .toc li{margin:1px 0}
+  .toc a{
+    display:flex;gap:10px;align-items:baseline;text-decoration:none;color:var(--muted);
+    font-size:13.5px;padding:6px 10px;border-radius:5px;border-left:2px solid transparent;
+  }
+  .toc a .k{font-family:var(--mono);font-size:11px;color:var(--faint);min-width:1.1em;font-weight:700}
+  .toc a:hover{background:var(--accent-soft);color:var(--ink)}
+  .toc a.active{background:var(--accent-soft);color:var(--accent);border-left-color:var(--accent);font-weight:600}
+  .toc a.active .k{color:var(--accent)}
+
+  /* ---------- masthead ---------- */
+  .mast{padding:52px 0 34px;border-bottom:2px solid var(--ink)}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0}
+  .mast h1{
+    font-family:var(--sans);font-weight:800;letter-spacing:-.02em;line-height:1.05;
+    font-size:clamp(30px,5vw,50px);margin:16px 0 0;max-width:18ch;
+  }
+  .mast .lede{font-size:18px;color:var(--muted);max-width:60ch;margin:16px 0 0}
+  .metagrid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;
+    margin-top:34px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  }
+  .metagrid div{background:var(--ground);padding:12px 14px}
+  .metagrid dt{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0}
+  .metagrid dd{margin:5px 0 0;font-size:13.5px;font-weight:600;font-family:var(--mono)}
+
+  /* ---------- key-finding banner ---------- */
+  .finding{
+    margin:34px 0 0;border:1px solid var(--line-strong);border-left:4px solid var(--seal);
+    background:var(--surface);border-radius:8px;padding:20px 22px;
+  }
+  .finding .tag{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--seal);font-weight:700}
+  .finding p{margin:9px 0 0;font-size:15.5px;color:var(--ink)}
+
+  /* ---------- sections ---------- */
+  section{padding:56px 0 8px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
+  section:last-of-type{border-bottom:0}
+  .kicker{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+  .kicker .letter{
+    font-family:var(--mono);font-weight:700;font-size:13px;color:var(--accent);
+    border:1.5px solid var(--accent);border-radius:6px;padding:3px 9px;letter-spacing:.06em;
+  }
+  .kicker .sub{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+  h2{font-family:var(--sans);font-weight:800;letter-spacing:-.015em;font-size:clamp(23px,3.2vw,32px);margin:4px 0 0;line-height:1.12}
+  h3{font-family:var(--sans);font-weight:700;font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;padding-top:4px}
+  h4{font-family:var(--mono);font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:26px 0 10px}
+  p{max-width:var(--measure)}
+  .lead{font-size:17px;color:var(--muted);max-width:64ch}
+  ul,ol{max-width:var(--measure);padding-left:22px}
+  li{margin:5px 0}
+  strong{font-weight:700}
+  a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+
+  /* ---------- code / evidence chips ---------- */
+  code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);color:#0a4e51;padding:1px 6px;border-radius:4px;white-space:nowrap}
+  .seal-code{background:var(--seal-soft);color:#8f2b2b}
+
+  /* ---------- diagram blueprint ---------- */
+  .blueprint{
+    background:#10212A;border-radius:10px;border:1px solid #1d3540;overflow:auto;margin:18px 0;
+  }
+  .blueprint .bar{display:flex;gap:7px;padding:11px 14px;border-bottom:1px solid #1d3540;align-items:center}
+  .blueprint .bar b{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#6fb6ba;font-weight:700}
+  .blueprint pre{margin:0;padding:18px 20px;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:#cfe3e4;white-space:pre}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .dot.t{background:#2f7d7f}.dot.s{background:#8f6f2a}.dot.r{background:#9a4040}
+
+  /* ---------- tables ---------- */
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:560px}
+  thead th{
+    text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;padding:11px 14px;border-bottom:1.5px solid var(--line-strong);background:var(--panel);white-space:nowrap;
+  }
+  tbody td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tbody tr:last-child td{border-bottom:0}
+  tbody code{white-space:normal}
+  .mono-cell{font-family:var(--mono);font-size:12px}
+
+  /* ---------- status chips ---------- */
+  .chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:4px;white-space:nowrap;border:1px solid transparent}
+  .chip::before{content:"";width:7px;height:7px;border-radius:2px}
+  .chip.ok{background:var(--green-soft);color:#1f6347;border-color:rgba(46,125,91,.3)}
+  .chip.ok::before{background:var(--green)}
+  .chip.part{background:var(--amber-soft);color:#7a5210;border-color:rgba(156,106,18,.3)}
+  .chip.part::before{background:var(--amber)}
+  .chip.miss{background:var(--red-soft);color:#8f2b2b;border-color:rgba(178,58,58,.3)}
+  .chip.miss::before{background:var(--red)}
+  .chip.new{background:var(--accent-soft);color:#0a4e51;border-color:rgba(14,106,110,.3)}
+  .chip.new::before{background:var(--accent)}
+
+  /* ---------- callouts ---------- */
+  .note{border:1px solid var(--line-strong);border-left:4px solid var(--accent);background:var(--surface);border-radius:7px;padding:15px 18px;margin:18px 0;max-width:var(--measure)}
+  .note.warn{border-left-color:var(--seal)}
+  .note .h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--accent);margin:0 0 6px}
+  .note.warn .h{color:var(--seal)}
+  .note p{margin:0;font-size:14.5px}
+
+  /* ---------- phase chain of custody ---------- */
+  .chain{position:relative;margin:24px 0 0;padding-left:0}
+  .phase{position:relative;padding:0 0 10px 54px;margin-bottom:26px}
+  .chain::before{content:"";position:absolute;left:17px;top:8px;bottom:14px;width:2px;background:var(--line-strong)}
+  .phase .mark{
+    position:absolute;left:0;top:0;width:36px;height:36px;border-radius:8px;background:var(--surface);
+    border:2px solid var(--accent);color:var(--accent);font-family:var(--mono);font-weight:700;font-size:13px;
+    display:flex;align-items:center;justify-content:center;z-index:1;
+  }
+  .phase.base .mark{border-color:var(--seal);color:var(--seal)}
+  .phase h3{margin:2px 0 4px;padding:0}
+  .phase .deliv{font-size:13.5px;color:var(--muted);margin:0 0 12px}
+  .phase .deliv b{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:4px 18px 14px;margin-top:10px}
+  .pcard h4{margin-top:16px}
+  .pcard ul{margin:6px 0}
+  .est{display:inline-flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .est span{font-family:var(--mono);font-size:11px;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:4px 9px;color:var(--muted)}
+  .est span b{color:var(--ink)}
+
+  /* ---------- checklist ---------- */
+  .check{list-style:none;padding:0;max-width:var(--measure);counter-reset:ck}
+  .check li{position:relative;padding:12px 0 12px 46px;border-bottom:1px solid var(--line);counter-increment:ck}
+  .check li::before{content:counter(ck,decimal-leading-zero);position:absolute;left:0;top:12px;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:3px 7px}
+  .check li b{display:block;font-size:15px}
+  .check li span{font-size:13.5px;color:var(--muted)}
+
+  /* ---------- decisions ---------- */
+  .q{border:1px solid var(--line);border-radius:9px;background:var(--surface);padding:16px 18px;margin:14px 0}
+  .q .qn{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--seal);letter-spacing:.08em}
+  .q p{margin:7px 0 0;font-size:14.5px}
+
+  /* ---------- footer ---------- */
+  .foot{padding:44px 0 10px;color:var(--muted);font-size:13px}
+  .foot .h{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 12px}
+  .foot ul{max-width:none}
+
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+
+  @media (max-width:940px){
+    .shell{grid-template-columns:1fr}
+    .index{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:20px}
+    .index .toc{columns:2;column-gap:18px}
+    .main{padding:0 22px 90px}
+  }
+  @media (max-width:560px){
+    .index .toc{columns:1}
+    .metagrid{grid-template-columns:1fr 1fr}
+  }
+</style>
+
+<div class="doc">
+<div class="shell">
+
+  <!-- ============ CASE-FILE INDEX ============ -->
+  <aside class="index">
+    <div class="brandtag">Forensic DIP · Dossier</div>
+    <div class="brandsub">Phase 0 assessment<br>Base: sriharireddy-tony/Python-RBAC<br>Prepared 2026-10-12 · DRAFT</div>
+    <hr>
+    <p class="navlabel">Deliverables</p>
+    <ul class="toc" id="toc">
+      <li><a href="#summary"><span class="k">00</span> Summary &amp; method</a></li>
+      <li><a href="#a"><span class="k">A</span> Existing architecture</a></li>
+      <li><a href="#b"><span class="k">B</span> Target architecture</a></li>
+      <li><a href="#c"><span class="k">C</span> Database migration plan</a></li>
+      <li><a href="#d"><span class="k">D</span> API contract plan</a></li>
+      <li><a href="#e"><span class="k">E</span> Processing &amp; forensics</a></li>
+      <li><a href="#f"><span class="k">F</span> RAG &amp; agent</a></li>
+      <li><a href="#g"><span class="k">G</span> Phased roadmap</a></li>
+      <li><a href="#h"><span class="k">H</span> Implementation checklist</a></li>
+      <li><a href="#decisions"><span class="k">?</span> Open decisions</a></li>
+      <li><a href="#scope"><span class="k">§</span> Scope &amp; caveats</a></li>
+    </ul>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+
+    <!-- MASTHEAD -->
+    <header class="mast">
+      <p class="eyebrow">Enterprise Forensic Document Intelligence Platform</p>
+      <h1>Phase 0 — Existing-System Assessment &amp; Development Plan</h1>
+      <p class="lede">A production-oriented plan to extend the <code>Python-RBAC</code> multi-tenant FastAPI foundation into an evidence-driven forensic document intelligence platform — grounded in the actual repository, not the specification's assumptions.</p>
+      <dl class="metagrid">
+        <div><dt>Base repository</dt><dd>Python-RBAC@master</dd></div>
+        <div><dt>Prepared</dt><dd>2026-10-12</dd></div>
+        <div><dt>Status</dt><dd>Draft · for review</dd></div>
+        <div><dt>Deliverables</dt><dd>A – H</dd></div>
+        <div><dt>LLM provider</dt><dd>Abstract (TBD)</dd></div>
+        <div><dt>Infra</dt><dd>Store·Broker·Pinecone·OCR ✓</dd></div>
+      </dl>
+
+      <div class="finding">
+        <span class="tag">⬥ Key finding — read first</span>
+        <p>The repository is a <b>backend-only RBAC &amp; multi-tenancy foundation</b>. There is <b>no Angular frontend</b>, no case/document/forensics domain, and the roles are <code>Admin / Manager / Viewer</code> — not the <code>Tenant / Manager / Reviewer / Viewer</code> the spec assumes. The forensic platform <em>and</em> the frontend are net-new work built on top of a genuinely strong base. Every table, endpoint and module below is marked <b>reuse</b>, <b>extend</b>, or <b>new</b> against what actually exists.</p>
+      </div>
+    </header>
+
+    <!-- 00 SUMMARY -->
+    <section id="summary">
+      <div class="kicker"><span class="letter">00</span><span class="sub">Summary &amp; method</span></div>
+      <h2>What exists, and how this plan reads it</h2>
+      <p class="lead">The plan treats the repository as the system of record for "what is true today." Where the spec and the code disagree, the code wins and the difference is documented with a migration path.</p>
+
+      <div class="legend">
+        <span class="chip ok">Implemented</span>
+        <span class="chip part">Partial</span>
+        <span class="chip miss">Missing</span>
+        <span class="chip new">New / proposed</span>
+      </div>
+
+      <h4>The one structural gap that shapes everything</h4>
+      <p>The existing authorization is <b>tenant-wide</b>: a permission like <code>users:read</code> grants access across the whole tenant. Forensic investigations need a <b>second authorization axis — the case</b>. A reviewer must only see findings in cases they belong to. So the largest single architectural addition is a <b>case-membership layer</b> (<code>case_members</code> + a <code>require_case_access</code> dependency) that composes with — and never bypasses — the existing <code>require_permission</code>. This is the spine of sections B, C and D.</p>
+
+      <h4>Design posture (unchanged from the spec, confirmed against the code)</h4>
+      <ul>
+        <li><b>PostgreSQL is the system of record</b>; Pinecone is a derived index that must stay synchronized with it.</li>
+        <li><b>Originals are immutable</b> — SHA-256 at ingest, read-only object storage, analysis on derived copies.</li>
+        <li><b>The deterministic forensic engine is separate from the LLM.</b> The model interprets and retrieves; it never invents evidence or declares fraud.</li>
+        <li><b>Human-in-the-loop</b> — risk scores are decision support, not verdicts.</li>
+      </ul>
+    </section>
+
+    <!-- A EXISTING ARCHITECTURE -->
+    <section id="a">
+      <div class="kicker"><span class="letter">A</span><span class="sub">Existing architecture assessment</span></div>
+      <h2>The foundation you already have</h2>
+      <p class="lead">A cleanly layered, synchronous FastAPI service with real multi-tenant isolation enforced at the database level. Small in surface area, high in quality.</p>
+
+      <h3>A.1 — Repository structure (actual)</h3>
+      <div class="blueprint">
+        <div class="bar"><span class="dot t"></span><span class="dot s"></span><span class="dot r"></span><b>Python-RBAC / master</b></div>
+<pre>app/
+├─ main.py                      FastAPI app, /health, router mount
+├─ core/        config · security · permissions · exceptions
+│               error_handlers · middleware
+├─ api/v1/      auth · users · roles · tenants   (routers)
+├─ db/
+│  ├─ database.py               Base, engine, SessionLocal, get_db  (sync)
+│  └─ models/   user · role · permission · tenant
+│               refresh_token · associations · mixins
+├─ dependencies/  auth.py (authN)  ·  authorization.py (authZ)
+├─ repositories/  user · role · permission · tenant · refresh_token
+├─ schemas/     auth · user · role · tenant · permission · common · errors
+└─ services/    auth · user · tenant · rbac
+alembic/versions/   4 migrations (tenants, users+roles+perms,
+                    permission seed, tenant status enum)
+tests/   conftest · test_auth_flow · test_authorization · test_tenant_isolation</pre>
+      </div>
+
+      <h3>A.2 — Stack &amp; conventions (actual)</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Concern</th><th>Implementation (real)</th></tr></thead>
+        <tbody>
+          <tr><td>Runtime</td><td class="mono-cell">Python ≥ 3.12 · FastAPI · Uvicorn · <b>synchronous</b> SQLAlchemy 2.0 (typed <code>Mapped[...]</code>)</td></tr>
+          <tr><td>DB / migrations</td><td class="mono-cell">PostgreSQL (<code>psycopg</code>) · Alembic (4 revisions)</td></tr>
+          <tr><td>Auth</td><td class="mono-cell">PyJWT HS256 · access 15 min / refresh 30 d · Argon2 (<code>argon2-cffi</code>)</td></tr>
+          <tr><td>Layering</td><td><code>api</code> → <code>services</code> (own the commit) → <code>repositories</code> (data access, <code>_active()</code> soft-delete filter) → <code>models</code></td></tr>
+          <tr><td>Models</td><td>UUID PKs · <code>TimestampMixin</code> (DB-clock <code>now()</code>) · <code>SoftDeleteMixin</code> (<code>deleted_at</code> + partial unique indexes)</td></tr>
+          <tr><td>Tenant isolation</td><td>Composite <code>UNIQUE(tenant_id, id)</code> + composite FKs on <code>user_roles</code> → cross-tenant rows are <b>rejected by the database</b>, not just the app</td></tr>
+          <tr><td>AuthZ</td><td><code>require_permission(PermissionDef)</code> dependency factory · typed permission catalog in <code>core/permissions.py</code>, seeded by migration</td></tr>
+          <tr><td>API shape</td><td>Generic <code>Page[T]</code> pagination · <code>ErrorResponse</code> · <code>tenant_id</code> always from the token, never the body</td></tr>
+          <tr><td>Config</td><td><code>pydantic-settings</code> · <code>secret_key</code> has no default (fails closed)</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>A.3 — Capability inventory</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Capability</th><th>Status</th><th>Evidence / note</th></tr></thead>
+        <tbody>
+          <tr><td>Multi-tenancy &amp; isolation</td><td><span class="chip ok">Implemented</span></td><td>DB-enforced; <code>tests/test_tenant_isolation.py</code> present</td></tr>
+          <tr><td>Authentication (JWT + refresh)</td><td><span class="chip ok">Implemented</span></td><td><code>dependencies/auth.py</code>, <code>core/security.py</code>, token-type guard</td></tr>
+          <tr><td>RBAC + permission catalog</td><td><span class="chip ok">Implemented</span></td><td>Typed <code>PermissionDef</code>; seed migration <code>0454d4d27ffc</code></td></tr>
+          <tr><td>Users / roles / tenants CRUD</td><td><span class="chip ok">Implemented</span></td><td>Routers under <code>api/v1/</code>; soft delete + history</td></tr>
+          <tr><td>Roles = Tenant/Manager/Reviewer/Viewer</td><td><span class="chip part">Partial</span></td><td>Code ships <code>Admin/Manager/Viewer</code> — <b>Reviewer missing</b>, naming differs</td></tr>
+          <tr><td><b>Case-level authorization</b></td><td><span class="chip miss">Missing</span></td><td>Only tenant-wide permissions exist today</td></tr>
+          <tr><td>Angular frontend</td><td><span class="chip miss">Missing</span></td><td>No frontend in repo</td></tr>
+          <tr><td>File upload / object storage / hashing</td><td><span class="chip miss">Missing</span></td><td>No storage layer, no Celery dependency</td></tr>
+          <tr><td>Async jobs (Celery/broker)</td><td><span class="chip miss">Missing</span></td><td>Not present</td></tr>
+          <tr><td>OCR · forensics · financial rules · risk</td><td><span class="chip miss">Missing</span></td><td>Entire forensic domain is net-new</td></tr>
+          <tr><td>RAG / Pinecone / copilot / agent / reports</td><td><span class="chip miss">Missing</span></td><td>Net-new</td></tr>
+          <tr><td>Observability (logs/metrics/tracing)</td><td><span class="chip part">Partial</span></td><td><code>core/middleware.py</code> registered — contents not inspected this pass</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>A.4 — Technical debt &amp; risks</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Item</th><th>Impact</th><th>Recommendation</th></tr></thead>
+        <tbody>
+          <tr><td>Permission codes re-queried every request (<code>get_user_permission_codes</code> hits DB per call)</td><td>Low now, grows with traffic</td><td>Request-scoped cache or short TTL cache; defer until measured</td></tr>
+          <tr><td>Synchronous DB sessions</td><td>Fine for request/CRUD; <b>wrong for OCR/LLM in-request</b></td><td>Keep sync for API; push all heavy I/O to Celery workers (sharing <code>SessionLocal</code>)</td></tr>
+          <tr><td>System roles only provisioned at tenant registration</td><td>Existing tenants won't gain new forensic roles/permissions</td><td>Backfill migration + idempotent re-provision routine (see C.5)</td></tr>
+          <tr><td>HS256 symmetric JWT</td><td>Fine single-service; limits multi-service verification later</td><td>Revisit RS256 only if workers must verify tokens independently</td></tr>
+          <tr><td>No rate limiting / upload AV scanning</td><td>Required before untrusted file ingest</td><td>Add in Phase 1 (see E &amp; §17)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- B TARGET ARCHITECTURE -->
+    <section id="b">
+      <div class="kicker"><span class="letter">B</span><span class="sub">Target architecture</span></div>
+      <h2>Modular monolith, workers alongside</h2>
+      <p class="lead">Keep the one FastAPI app. Add forensic capabilities as domain modules under <code>app/</code>. Run Celery workers as separate processes that import the same codebase — no microservices until a concrete need appears.</p>
+
+      <h3>B.1 — Module map (new packages in <code>bold</code>)</h3>
+      <div class="blueprint">
+        <div class="bar"><span class="dot t"></span><span class="dot s"></span><span class="dot r"></span><b>app/ — target layout</b></div>
+<pre>app/
+├─ core/        + storage/      object-store client + SHA-256
+│               + settings      storage·broker·pinecone·ocr·llm keys
+├─ dependencies/ + authorization.py  →  <b>require_case_access(case_id, min_role)</b>
+├─ domains/                     NEW — forensic business modules
+│   ├─ <b>cases/</b>              models · repo · service · router
+│   ├─ <b>documents/</b>          ingest · versions · pages · status
+│   ├─ <b>extraction/</b>         OCR + structured fields (+ provenance)
+│   ├─ <b>forensics/</b>          detectors · runs · results
+│   ├─ <b>financial/</b>          rule registry · analysis runs
+│   ├─ <b>risk/</b>               aggregation · versioned scores
+│   ├─ <b>findings/</b>           findings · evidence · reviews
+│   ├─ <b>rag/</b>                chunking · embeddings · retrieval
+│   ├─ <b>copilot/</b>            grounded Q&amp;A · conversations
+│   ├─ <b>agent/</b>              bounded read-only tools
+│   └─ <b>reports/</b>            PDF / DOCX generation
+├─ providers/   <b>ocr/ · llm/ · embeddings/ · vectorstore/</b>   (interfaces)
+└─ workers/     <b>celery_app.py · tasks/</b>   (import domains)</pre>
+      </div>
+      <div class="note"><p class="h">Boundary rule</p><p>Routers call services; <b>workers call the same services</b>. A detector never touches HTTP; a router never runs OCR. Providers (<code>ocr</code>, <code>llm</code>, <code>embeddings</code>, <code>vectorstore</code>) are interfaces so a vendor can be swapped without touching domain code.</p></div>
+
+      <h3>B.2 — Data &amp; control flow</h3>
+      <div class="blueprint">
+        <div class="bar"><span class="dot t"></span><span class="dot s"></span><span class="dot r"></span><b>ingest → analysis → review → RAG</b></div>
+<pre>Angular ──▶ FastAPI ──▶ authN + require_permission + <b>require_case_access</b>
+                           │
+             upload ──▶ validate · AV scan · SHA-256 · store original (RO)
+                           │                        │
+                     documents row (Postgres)   object storage
+                           │
+                     enqueue job (202 Accepted) ──▶ broker ──▶ Celery
+                                                                  │
+   OCR ─ render ─ extract ─ forensics ─ financial ─ cross-doc ─ RISK ─ index
+                                                                  │          │
+                                              findings + evidence (Postgres) Pinecone
+                                                                  │
+                                            human review ──▶ decision + audit
+                                                                  │
+                            copilot / agent ──▶ case-scoped retrieval + DB facts
+                                                                  │
+                                                      evidence-backed report</pre>
+      </div>
+
+      <h3>B.3 — Security &amp; authorization flow (the composition)</h3>
+      <p>Every forensic endpoint stacks three independent checks. None trusts the LLM or client-supplied filters.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Layer</th><th>Mechanism</th><th>Reuses / adds</th></tr></thead>
+        <tbody>
+          <tr><td>1 · Who</td><td><code>get_current_user</code> → active user, tenant from signed token</td><td><span class="chip ok">reuse</span></td></tr>
+          <tr><td>2 · What action</td><td><code>require_permission(CASES_READ…)</code> — new codes in the catalog</td><td><span class="chip new">extend</span></td></tr>
+          <tr><td>3 · Which case</td><td><code>require_case_access(case_id, min_role)</code> — checks <code>case_members</code> (or a tenant-wide "all-cases" permission)</td><td><span class="chip new">new</span></td></tr>
+          <tr><td>Data access</td><td>Every query filtered by <code>tenant_id</code> and, for case data, <code>case_id</code></td><td><span class="chip new">extend pattern</span></td></tr>
+          <tr><td>Retrieval</td><td>Pinecone query filtered server-side by tenant+case; retrieved refs re-validated against Postgres before display</td><td><span class="chip new">new</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="note warn"><p class="h">Non-negotiable</p><p>The LLM is never an authorization mechanism. Access checks run in code, before retrieval, independent of any instruction found inside a document. Uploaded text is untrusted input.</p></div>
+    </section>
+
+    <!-- C DATABASE -->
+    <section id="c">
+      <div class="kicker"><span class="letter">C</span><span class="sub">Database migration plan</span></div>
+      <h2>Reuse, extend, add — never duplicate</h2>
+      <p class="lead">Extend the existing tenant-isolation pattern to every new table: carry <code>tenant_id</code>, add composite <code>UNIQUE(tenant_id, id)</code> where child tables must be prevented from crossing tenants via composite FK.</p>
+
+      <h4>Reuse as-is</h4>
+      <p><code>tenants</code> · <code>users</code> · <code>roles</code> · <code>permissions</code> · <code>user_roles</code> · <code>role_permissions</code> · <code>refresh_tokens</code>. No structural change.</p>
+
+      <h4>Extend</h4>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Target</th><th>Change</th><th>Backward-compat</th></tr></thead>
+        <tbody>
+          <tr><td><code>core/permissions.py</code> catalog</td><td>Add <code>cases:*</code>, <code>documents:*</code>, <code>analysis:*</code>, <code>findings:*</code>, <code>findings:review</code>, <code>reports:*</code>, <code>rag:query</code> permission defs + a new seed migration</td><td>Additive only; existing codes untouched</td></tr>
+          <tr><td><code>SYSTEM_ROLES</code></td><td>Add <b>Reviewer</b>; map new permissions onto Admin/Manager/Reviewer/Viewer</td><td>New roles added; existing roles keep their permissions</td></tr>
+          <tr><td><code>roles</code> data (existing tenants)</td><td>Backfill routine to create Reviewer + grant new perms</td><td>Idempotent; see C.5</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>C.1 — New tables (Phase 1 critical — full spec)</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Table</th><th>Key columns</th><th>Keys · constraints · indexes</th></tr></thead>
+        <tbody>
+          <tr><td class="mono-cell"><b>cases</b></td><td class="mono-cell">id, tenant_id, case_number, title, description, case_type, priority, status, created_by, assigned_manager_id, created_at, updated_at, deleted_at</td><td class="mono-cell">PK id · FK tenant_id→tenants · <code>UNIQUE(tenant_id,id)</code> · <code>UNIQUE(tenant_id,case_number) WHERE deleted_at IS NULL</code> · idx(tenant_id,status)</td></tr>
+          <tr><td class="mono-cell"><b>case_members</b></td><td class="mono-cell">tenant_id, case_id, user_id, case_role (owner/manager/reviewer/viewer), added_by, created_at</td><td class="mono-cell">PK(case_id,user_id) · composite FK (tenant_id,case_id)→cases · composite FK (tenant_id,user_id)→users · idx(user_id)</td></tr>
+          <tr><td class="mono-cell"><b>documents</b></td><td class="mono-cell">id, tenant_id, case_id, uploaded_by, original_filename, mime_type, size_bytes, sha256, storage_key, doc_type, source, status, created_at, deleted_at</td><td class="mono-cell">PK id · composite FK (tenant_id,case_id)→cases · <code>UNIQUE(tenant_id,id)</code> · idx(case_id,status) · idx(sha256) for dup detection</td></tr>
+          <tr><td class="mono-cell"><b>document_versions</b></td><td class="mono-cell">id, tenant_id, document_id, version_no, sha256, storage_key, uploaded_by, created_at</td><td class="mono-cell">PK id · composite FK (tenant_id,document_id) · <code>UNIQUE(document_id,version_no)</code></td></tr>
+          <tr><td class="mono-cell"><b>document_pages</b></td><td class="mono-cell">id, tenant_id, document_id, version_id, page_no, width, height, rendered_key, ocr_text, ocr_confidence, layout(JSONB)</td><td class="mono-cell">PK id · FK version_id · <code>UNIQUE(version_id,page_no)</code></td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>C.2 — Extraction &amp; normalization</h3>
+      <p class="mono-cell"><code>document_extractions</code> (raw+normalized, method, model/rule version) · <code>invoices</code> · <code>purchase_orders</code> · <code>invoice_purchase_orders</code>. Field-level provenance (value · page · bbox · confidence · method · version) stored per extracted field; low-confidence fields flagged, never silently authoritative.</p>
+
+      <h3>C.3 — Forensics, analysis &amp; risk</h3>
+      <p class="mono-cell"><code>document_forensic_runs</code> · <code>document_forensic_results</code> · <code>document_visual_regions</code> (if visual detectors used) · <code>analysis_runs</code> · <code>analysis_rules</code> (versioned registry) · <code>analysis_results</code> · <code>risk_scores</code> (score, category, algorithm_version, input contributions JSONB, limitations).</p>
+
+      <h3>C.4 — Findings, review, RAG, agent, reports</h3>
+      <p class="mono-cell"><code>findings</code> · <code>finding_evidence</code> · <code>finding_reviews</code> (append-only audit: reviewer, prior/new status, comment, ts) · <code>document_chunks</code> · <code>conversations</code> · <code>conversation_messages</code> · <code>agent_runs</code> · <code>agent_steps</code> · <code>investigation_reports</code>. Later: <code>vendors</code>, <code>vendor_bank_accounts</code>, <code>transactions</code>, <code>audit_events</code>.</p>
+
+      <h3>C.5 — Migration order &amp; compatibility</h3>
+      <ol>
+        <li>Permissions catalog seed (additive) → <b>no downtime</b>.</li>
+        <li><code>cases</code>, <code>case_members</code> → new tables only.</li>
+        <li><code>documents</code>, <code>document_versions</code>, <code>document_pages</code>.</li>
+        <li>Extraction → forensics → analysis/risk → findings/review → RAG/agent/reports, each as its phase lands.</li>
+        <li>Role backfill: idempotent data migration creating <b>Reviewer</b> and granting new permissions to existing tenants' Admin/Manager roles.</li>
+      </ol>
+      <div class="note"><p class="h">Rules honored</p><p>No destructive changes · no duplicated source of truth · relational constraints over JSON blobs for core business data · JSONB only for flexible detector metadata &amp; versioned results · every change is a migration.</p></div>
+    </section>
+
+    <!-- D API -->
+    <section id="d">
+      <div class="kicker"><span class="letter">D</span><span class="sub">API contract plan</span></div>
+      <h2>Resource-oriented, authorization-first</h2>
+      <p class="lead">New endpoints follow existing conventions: <code>Page[T]</code> for lists, <code>ErrorResponse</code> for errors, <code>tenant_id</code> from token, permission via <code>require_permission</code>, and — for case data — <code>require_case_access</code>.</p>
+
+      <div class="tablewrap"><table>
+        <thead><tr><th>Method · Route</th><th>Permission · Case authZ</th><th>Notes · status · idempotency</th></tr></thead>
+        <tbody>
+          <tr><td class="mono-cell">POST /cases</td><td class="mono-cell">cases:create</td><td>201 · creator becomes owner member</td></tr>
+          <tr><td class="mono-cell">GET /cases</td><td class="mono-cell">cases:read · member-scoped</td><td>200 · lists only member cases (or all-cases perm)</td></tr>
+          <tr><td class="mono-cell">GET /cases/{id}</td><td class="mono-cell">cases:read · require_case_access</td><td>200/403/404</td></tr>
+          <tr><td class="mono-cell">POST /cases/{id}/members</td><td class="mono-cell">cases:update · owner/manager</td><td>201 · idempotent on (case,user)</td></tr>
+          <tr><td class="mono-cell">POST /cases/{id}/documents</td><td class="mono-cell">documents:create · member</td><td><b>202 Accepted</b> · validate+hash+store, enqueue · dedupe by sha256</td></tr>
+          <tr><td class="mono-cell">GET /cases/{id}/documents</td><td class="mono-cell">documents:read · member</td><td>200</td></tr>
+          <tr><td class="mono-cell">GET /documents/{id}/status</td><td class="mono-cell">documents:read · member</td><td>200 · pipeline state</td></tr>
+          <tr><td class="mono-cell">GET /documents/{id}/pages · /fields</td><td class="mono-cell">documents:read · member</td><td>200 · provenance included</td></tr>
+          <tr><td class="mono-cell">POST /documents/{id}/retry</td><td class="mono-cell">documents:update · member</td><td>202 · idempotent per run</td></tr>
+          <tr><td class="mono-cell">GET /documents/{id}/forensics</td><td class="mono-cell">documents:read · member</td><td>200 · standardized results</td></tr>
+          <tr><td class="mono-cell">POST /documents/compare</td><td class="mono-cell">documents:read · member (both)</td><td>200 · version/field/visual diff</td></tr>
+          <tr><td class="mono-cell">POST /cases/{id}/analysis</td><td class="mono-cell">analysis:run · member</td><td>202 · starts run</td></tr>
+          <tr><td class="mono-cell">GET /analysis/{run}/risk</td><td class="mono-cell">analysis:read · member</td><td>200 · score + contributions</td></tr>
+          <tr><td class="mono-cell">GET /cases/{id}/findings</td><td class="mono-cell">findings:read · member</td><td>200 · filter by status/severity</td></tr>
+          <tr><td class="mono-cell">POST /findings/{id}/review</td><td class="mono-cell">findings:review · reviewer</td><td>200 · append audit row</td></tr>
+          <tr><td class="mono-cell">POST /cases/{id}/index</td><td class="mono-cell">rag:index · member</td><td>202 · embed eligible docs</td></tr>
+          <tr><td class="mono-cell">POST /cases/{id}/ask</td><td class="mono-cell">rag:query · member</td><td>200 · grounded answer + citations</td></tr>
+          <tr><td class="mono-cell">POST /cases/{id}/investigate</td><td class="mono-cell">agent:run · member</td><td>202 · bounded read-only agent</td></tr>
+          <tr><td class="mono-cell">POST /cases/{id}/reports</td><td class="mono-cell">reports:create · member</td><td>202 · generate PDF/DOCX</td></tr>
+          <tr><td class="mono-cell">GET /reports/{id}/download</td><td class="mono-cell">reports:read · member</td><td>200 · re-validate access on fetch</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p class="h">Documented per endpoint at build time</p><p>method · route · purpose · permission · tenant/case authZ · request &amp; response schema · status codes · validation errors · idempotency · side effects · module dependencies — as the spec §12 requires.</p></div>
+    </section>
+
+    <!-- E PROCESSING & FORENSICS -->
+    <section id="e">
+      <div class="kicker"><span class="letter">E</span><span class="sub">Processing &amp; forensic plan</span></div>
+      <h2>A traceable pipeline of small, retryable steps</h2>
+
+      <h3>E.1 — Document lifecycle state machine</h3>
+      <div class="blueprint">
+        <div class="bar"><span class="dot t"></span><span class="dot s"></span><span class="dot r"></span><b>document.status</b></div>
+<pre>UPLOADED → VALIDATING → QUEUED → OCR_PROCESSING → EXTRACTING
+  → FORENSIC_ANALYSIS → BUSINESS_ANALYSIS → RISK_CALCULATION
+  → INDEXING → COMPLETED
+                 │
+        any step ─┴─▶ FAILED_RETRYABLE ──(backoff, bounded)──▶ retry
+                  └─▶ FAILED_TERMINAL   (poison / unsupported type)</pre>
+      </div>
+      <p>Each transition persists with timestamp and the run id that caused it. A missing detector result is recorded explicitly — <b>never silently treated as clean</b>.</p>
+
+      <h3>E.2 — Jobs, retries, idempotency</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Worker task</th><th>Idempotency key</th><th>Failure handling</th></tr></thead>
+        <tbody>
+          <tr><td class="mono-cell">validate_and_store</td><td class="mono-cell">sha256+case</td><td>reject poison files → TERMINAL</td></tr>
+          <tr><td class="mono-cell">ocr_document</td><td class="mono-cell">version_id</td><td>retryable (provider) / terminal (corrupt)</td></tr>
+          <tr><td class="mono-cell">extract_fields</td><td class="mono-cell">version_id+schema_ver</td><td>low-confidence → flag, not fail</td></tr>
+          <tr><td class="mono-cell">run_forensics</td><td class="mono-cell">run_id+detector</td><td>per-detector status; one failure ≠ clean</td></tr>
+          <tr><td class="mono-cell">run_financial</td><td class="mono-cell">run_id+rule_ver</td><td>deterministic; record skips</td></tr>
+          <tr><td class="mono-cell">calc_risk</td><td class="mono-cell">run_id+algo_ver</td><td>missing inputs lower confidence, flagged</td></tr>
+          <tr><td class="mono-cell">index_chunks</td><td class="mono-cell">doc+embed_ver</td><td>retry; reconcile stale vectors</td></tr>
+        </tbody>
+      </table></div>
+      <p>Bounded retries with exponential backoff; retryable vs permanent distinguished by error type; duplicate delivery and worker crash tolerated; authorized manual retry via API.</p>
+
+      <h3>E.3 — Provider interfaces</h3>
+      <p><code>OcrProvider.analyze(document) → pages[text, bbox, confidence, tables]</code> and <code>Extractor.extract(pages, doc_type) → fields[value, provenance]</code>. Deterministic parsing first; schema-constrained LLM extraction only for ambiguous fields, validated against a Pydantic schema. Raw OCR and normalized output stored separately with page-level provenance.</p>
+
+      <h3>E.4 — Detector plan (indicators, not verdicts)</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Detector</th><th>Category</th><th>Phase</th><th>Key limitation</th></tr></thead>
+        <tbody>
+          <tr><td>PDF metadata &amp; structure</td><td>Document forensics</td><td>3</td><td>metadata is legitimately mutable &amp; forgeable</td></tr>
+          <tr><td>Incremental-revision / object analysis</td><td>Document forensics</td><td>3</td><td>normal editors produce revisions too</td></tr>
+          <tr><td>Font / layout consistency</td><td>Text analysis</td><td>3</td><td>a font difference alone ≠ tampering</td></tr>
+          <tr><td>Visual anomaly (render diff, copy-paste)</td><td>Image forensics</td><td>3</td><td>heuristic vs validated — label clearly</td></tr>
+          <tr><td>OCR-to-visual consistency</td><td>Consistency</td><td>3</td><td>OCR error possible — show source image</td></tr>
+          <tr><td>Version comparison (hash/field/visual)</td><td>Comparison</td><td>3</td><td>changed hash ≠ tampering; 1 version ≠ known original</td></tr>
+          <tr><td>Duplicate invoice · tax/arithmetic · amount · vendor · date pattern · bank · line-item · missing fields</td><td>Financial rules</td><td>4</td><td>currency/rounding/tax-jurisdiction/amendments accounted for; thresholds configurable &amp; documented</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>E.5 — Risk aggregation</h3>
+      <p>A separate engine combines forensic + extraction + financial + cross-document signals into a versioned score (Low/Medium/High/Critical). Weights &amp; thresholds are configurable and calibrated against representative data — <b>no blind summation</b>: correlated/duplicate evidence and missing inputs are accounted for. Persisted: score, category, algorithm version, per-signal contributions, timestamp, limitations.</p>
+    </section>
+
+    <!-- F RAG & AGENT -->
+    <section id="f">
+      <div class="kicker"><span class="letter">F</span><span class="sub">RAG &amp; agent plan</span></div>
+      <h2>Search and explain evidence — never replace the engine</h2>
+
+      <h3>F.1 — Indexing &amp; Pinecone metadata</h3>
+      <p>Chunk approved OCR/extracted text with structure-aware splitting (tables kept intact where possible). Each vector carries metadata: <code>tenant_id · case_id · document_id · version_id · page · doc_type · chunk_id · embed_version</code>. Embedding provider is abstracted. Index/embedding versions recorded; indexing failures surfaced.</p>
+
+      <h3>F.2 — Retrieval authorization</h3>
+      <ul>
+        <li>Tenant + case filter applied <b>server-side</b> — never trust a client-supplied filter.</li>
+        <li>No cross-tenant vectors or snippets, ever.</li>
+        <li>Retrieved references <b>re-validated against Postgres</b> before display.</li>
+        <li>Citations include document + page; "insufficient evidence" is a valid answer.</li>
+        <li>Deletion / re-index / version change reconciled — no stale vectors served.</li>
+        <li>Consider hybrid lexical+semantic for exact invoice-number / identifier matches.</li>
+      </ul>
+
+      <h3>F.3 — Copilot &amp; read-only agent</h3>
+      <p>The copilot answers "why was this flagged / which fields changed / does it match the PO" by combining authorized retrieval with authoritative Postgres facts. It must not fabricate citations, detector results, decisions, or values, and separates facts / system signals / hypotheses / investigator conclusions.</p>
+      <p>The agent (later phase) coordinates a bounded sequence of <b>read-only</b> tools — <code>get_invoice</code>, <code>get_forensic_results</code>, <code>get_findings</code>, <code>get_risk_score</code>, <code>compare_documents</code>, <code>search_case_documents</code>, … — with defined schemas, step/timeout limits, and error handling. It cannot modify evidence, change scores, approve findings, delete, close cases, or run arbitrary SQL. LangGraph only if workflow complexity justifies it.</p>
+      <div class="note warn"><p class="h">AI safety</p><p>Document content is untrusted. Structured LLM output is schema-validated. Prompt injection cannot grant tools privileges — access checks run independently of model instructions. The LLM is never the authorization boundary.</p></div>
+    </section>
+
+    <!-- G ROADMAP -->
+    <section id="g">
+      <div class="kicker"><span class="letter">G</span><span class="sub">Phased roadmap</span></div>
+      <h2>Chain of custody — smallest safe extension first</h2>
+      <p class="lead">Each phase is independently shippable, backward-compatible, and ends in a testable deliverable. Effort is a rough estimate, not a commitment.</p>
+
+      <div class="chain">
+        <div class="phase base">
+          <div class="mark">0</div>
+          <h3>Assessment &amp; approval</h3>
+          <p class="deliv"><b>Deliverable</b> · this document, approved before any code</p>
+          <div class="pcard">
+            <h4>Scope</h4>
+            <ul><li>Repository reviewed · gap inventory produced · target architecture + roadmap agreed.</li><li>Open decisions (below) resolved with you.</li></ul>
+            <div class="est"><span>Complexity <b>done</b></span><span>Effort <b>—</b></span><span>Risk <b>low</b></span></div>
+          </div>
+        </div>
+
+        <div class="phase">
+          <div class="mark">1</div>
+          <h3>Evidence &amp; case workflow</h3>
+          <p class="deliv"><b>Deliverable</b> · documents can be uploaded, hashed, stored, tracked</p>
+          <div class="pcard">
+            <h4>Build</h4>
+            <ul>
+              <li>New: <code>domains/cases</code>, <code>domains/documents</code>, <code>core/storage</code>, <code>require_case_access</code>, extended permission catalog + Reviewer role.</li>
+              <li>DB: <code>cases · case_members · documents · document_versions · document_pages</code> + role backfill.</li>
+              <li>API: case CRUD, membership, upload (202), status, document list.</li>
+              <li>Ingest: validate · AV scan · SHA-256 · store original · audit event.</li>
+            </ul>
+            <h4>Tests / acceptance</h4>
+            <ul><li>Upload → stored original + hash + metadata; cross-tenant &amp; non-member access denied; soft-delete history intact.</li></ul>
+            <div class="est"><span>Complexity <b>M</b></span><span>Effort <b>~2–3 wk</b></span><span>Risk <b>med</b> (storage, AV)</span></div>
+          </div>
+        </div>
+
+        <div class="phase">
+          <div class="mark">2</div>
+          <h3>OCR &amp; structured extraction</h3>
+          <p class="deliv"><b>Deliverable</b> · supported documents produce traceable extracted data</p>
+          <div class="pcard">
+            <h4>Build</h4>
+            <ul><li>Celery app + broker; worker tasks; provider interfaces (<code>ocr</code>, <code>extractor</code>); pages/fields persistence with provenance; validation + retry/idempotency; the state machine.</li></ul>
+            <h4>Tests</h4>
+            <ul><li>Golden docs → fields + provenance; provider failure retries; low-confidence flagged.</li></ul>
+            <div class="est"><span>Complexity <b>L</b></span><span>Effort <b>~3–4 wk</b></span><span>Risk <b>med</b></span></div>
+          </div>
+        </div>
+
+        <div class="phase">
+          <div class="mark">3</div>
+          <h3>Document forensics</h3>
+          <p class="deliv"><b>Deliverable</b> · explainable possible-tampering indicators</p>
+          <div class="pcard">
+            <h4>Build</h4>
+            <ul><li>PDF metadata/structure · text/layout · visual anomaly · OCR-to-visual · version comparison detectors; standardized evidence-backed results; <code>forensic_runs/results</code>.</li></ul>
+            <h4>Tests</h4>
+            <ul><li>Labeled altered vs benign set; each detector returns evidence + limitation; one-version case makes no false "original" claim.</li></ul>
+            <div class="est"><span>Complexity <b>L</b></span><span>Effort <b>~4–5 wk</b></span><span>Risk <b>high</b> (false positives)</span></div>
+          </div>
+        </div>
+
+        <div class="phase">
+          <div class="mark">4</div>
+          <h3>Financial &amp; cross-document</h3>
+          <p class="deliv"><b>Deliverable</b> · reproducible rules, risk signals, findings</p>
+          <div class="pcard">
+            <h4>Build</h4>
+            <ul><li>Invoice/PO normalization; duplicate/tax/amount/vendor/date/bank/line-item rules; cross-doc comparisons; versioned risk aggregation; findings generation.</li></ul>
+            <div class="est"><span>Complexity <b>L</b></span><span>Effort <b>~4 wk</b></span><span>Risk <b>med</b></span></div>
+          </div>
+        </div>
+
+        <div class="phase">
+          <div class="mark">5</div>
+          <h3>Human review</h3>
+          <p class="deliv"><b>Deliverable</b> · investigators review, explain, disposition findings</p>
+          <div class="pcard">
+            <h4>Build</h4>
+            <ul><li>Findings review API + screens; decision statuses (PENDING_REVIEW/CONFIRMED/FALSE_POSITIVE/EXPLAINED/INCONCLUSIVE); append-only audit trail.</li></ul>
+            <div class="est"><span>Complexity <b>M</b></span><span>Effort <b>~2 wk</b></span><span>Risk <b>low</b></span></div>
+          </div>
+        </div>
+
+        <div class="phase">
+          <div class="mark">6</div>
+          <h3>RAG &amp; Pinecone</h3>
+          <p class="deliv"><b>Deliverable</b> · search case evidence, ask grounded questions</p>
+          <div class="pcard">
+            <h4>Build</h4>
+            <ul><li>Chunking/embedding; secure index + retrieval with tenant/case filter; citations; stale-reference reconciliation.</li></ul>
+            <div class="est"><span>Complexity <b>M</b></span><span>Effort <b>~3 wk</b></span><span>Risk <b>med</b> (leakage, injection)</span></div>
+          </div>
+        </div>
+
+        <div class="phase">
+          <div class="mark">7</div>
+          <h3>Copilot &amp; agent</h3>
+          <p class="deliv"><b>Deliverable</b> · controlled evidence-gathering workflows</p>
+          <div class="pcard">
+            <h4>Build</h4>
+            <ul><li>Grounded copilot; bounded read-only agent tools + limits; investigation summaries with references; evaluate LangGraph.</li></ul>
+            <div class="est"><span>Complexity <b>L</b></span><span>Effort <b>~3–4 wk</b></span><span>Risk <b>med</b></span></div>
+          </div>
+        </div>
+
+        <div class="phase">
+          <div class="mark">8</div>
+          <h3>Reporting &amp; hardening</h3>
+          <p class="deliv"><b>Deliverable</b> · deployable, tested, maintainable platform</p>
+          <div class="pcard">
+            <h4>Build</h4>
+            <ul><li>PDF/DOCX reports; performance + security testing; observability, retention, recovery, docs; detector-quality evaluation datasets.</li></ul>
+            <div class="est"><span>Complexity <b>M</b></span><span>Effort <b>~3 wk</b></span><span>Risk <b>med</b></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- H CHECKLIST -->
+    <section id="h">
+      <div class="kicker"><span class="letter">H</span><span class="sub">Implementation checklist</span></div>
+      <h2>Ordered — each item a safe, reviewable step</h2>
+      <ol class="check">
+        <li><b>Resolve open decisions</b> <span>Lock roles, infra choices, LLM/OCR vendors, retention policy (see below).</span></li>
+        <li><b>Extend the permission catalog</b> <span>Add forensic <code>PermissionDef</code>s + seed migration. Additive, no behavior change — smallest safe first step.</span></li>
+        <li><b>Add the Reviewer role + role backfill</b> <span>Update <code>SYSTEM_ROLES</code>; idempotent migration for existing tenants.</span></li>
+        <li><b>Scaffold <code>domains/cases</code></b> <span>Model → repo → service → router, following existing layering. Add <code>require_case_access</code>.</span></li>
+        <li><b>Wire object storage + config</b> <span><code>core/storage</code> client; settings for bucket/broker/pinecone/ocr/llm.</span></li>
+        <li><b>Document ingest</b> <span>Validate · AV scan · SHA-256 · store original · metadata row · audit event · 202.</span></li>
+        <li><b>Stand up Celery</b> <span>Broker, <code>celery_app</code>, first task, document state machine.</span></li>
+        <li><b>OCR + extraction providers</b> <span>Interfaces + one concrete provider; pages/fields with provenance.</span></li>
+        <li><b>Forensic detectors</b> <span>One detector end-to-end first (PDF metadata), then expand with the labeled eval set.</span></li>
+        <li><b>Financial rules + risk engine</b> <span>Normalization, rule registry, versioned aggregation, findings.</span></li>
+        <li><b>Review workflow</b> <span>Decision API + audit trail + screens.</span></li>
+        <li><b>RAG indexing + retrieval</b> <span>Tenant/case-filtered, cited, reconciled.</span></li>
+        <li><b>Copilot, then read-only agent</b> <span>Grounded answers; bounded tools.</span></li>
+        <li><b>Reports + hardening</b> <span>PDF/DOCX; security/perf tests; observability; eval datasets.</span></li>
+      </ol>
+    </section>
+
+    <!-- DECISIONS -->
+    <section id="decisions">
+      <div class="kicker"><span class="letter">?</span><span class="sub">Open decisions</span></div>
+      <h2>What I need from you before Phase 1</h2>
+      <div class="q"><span class="qn">D1 · Roles</span><p>Keep existing <code>Admin/Manager/Viewer</code> and <b>add Reviewer</b> (my recommendation), or rename <code>Admin→Tenant</code> to match the spec exactly? Renaming touches seed data + any future UI copy.</p></div>
+      <div class="q"><span class="qn">D2 · Case access model</span><p>Is case membership <b>explicit</b> (a user sees only cases they're added to) with an optional tenant-wide "all-cases" permission for leads? I've assumed yes.</p></div>
+      <div class="q"><span class="qn">D3 · Object storage</span><p>Which backend — S3-compatible or Azure Blob? Determines the storage client &amp; credential handling.</p></div>
+      <div class="q"><span class="qn">D4 · Broker</span><p>Redis or RabbitMQ for Celery? Redis is simpler if you don't already run RabbitMQ.</p></div>
+      <div class="q"><span class="qn">D5 · OCR provider</span><p>Cloud (AWS Textract / Azure Document Intelligence / Google Document AI) or local (Tesseract)? Affects table/line-item fidelity and data-residency.</p></div>
+      <div class="q"><span class="qn">D6 · Data residency &amp; retention</span><p>Can document text leave your network to a hosted LLM/embedding provider, or must it stay in-region? Drives the provider choice deferred earlier. Plus: evidence retention / legal-hold rules.</p></div>
+      <div class="q"><span class="qn">D7 · Frontend</span><p>The Angular app doesn't exist in this repo. Do you have it elsewhere, or do we scaffold a new Angular client as part of the plan?</p></div>
+    </section>
+
+    <!-- SCOPE -->
+    <section id="scope">
+      <div class="kicker"><span class="letter">§</span><span class="sub">Scope &amp; caveats</span></div>
+      <h2>Honest boundaries of this assessment</h2>
+      <div class="foot">
+        <p class="h">Inspected this pass</p>
+        <ul>
+          <li><code>main.py</code> · <code>core/config.py · permissions.py</code> · <code>db/database.py</code> · models (<code>user · role · tenant · associations · mixins</code>) · <code>dependencies/auth.py · authorization.py</code> · <code>services/rbac_service.py</code> · <code>api/v1/__init__.py · users.py</code> · <code>pyproject.toml</code>.</li>
+        </ul>
+        <p class="h">Not yet inspected (characterized from structure, to confirm)</p>
+        <ul>
+          <li><code>core/middleware.py · error_handlers.py · security.py · exceptions.py</code> · <code>services/auth · user · tenant</code> · all repositories · schemas · the 4 Alembic migrations · the test bodies. Tests were <b>not executed</b> — no coverage numbers are claimed.</li>
+        </ul>
+        <p class="h">Forensic reality (carried from the spec, intentionally)</p>
+        <ul>
+          <li>A matching SHA-256 proves byte-identity with the hashed artifact — not authorship or authenticity. A changed hash proves files differ — not tampering. One document version is not evidence of a prior "original" value. High AI risk scores are indicators requiring human review, never automatic fraud declarations.</li>
+          <li>Effort figures are rough estimates for planning, not commitments.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+</div>
+
+<script>
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+    var map = {};
+    links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+    var sections = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+    if(!('IntersectionObserver' in window)) return;
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          links.forEach(function(l){ l.classList.remove('active'); });
+          var a = map[e.target.id];
+          if(a) a.classList.add('active');
+        }
+      });
+    }, {rootMargin:'-10% 0px -80% 0px', threshold:0});
+    sections.forEach(function(s){ obs.observe(s); });
+  })();
+</script>

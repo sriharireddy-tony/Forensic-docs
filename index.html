@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forensic DIP — Documentation Home</title>
+<style>
+:root{--ground:#ECEFF3;--surface:#FBFCFD;--panel:#E4E9EF;--ink:#141B26;--muted:#56626F;
+--faint:#8793A2;--line:#CBD4DE;--teal:#0E6A6E;--teal-soft:rgba(14,106,110,.1);--seal:#B23A3A;
+--mono:"Cascadia Code",ui-monospace,Consolas,Menlo,monospace;--sans:system-ui,"Segoe UI",Roboto,Arial,sans-serif;}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6}
+.wrap{max-width:900px;margin:0 auto;padding:0 24px}
+header{padding:56px 0 30px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);font-weight:700;margin:0}
+h1{font-weight:800;letter-spacing:-.02em;font-size:38px;margin:14px 0 0}
+header p{font-size:18px;color:var(--muted);max-width:60ch;margin:14px 0 0}
+section{padding:36px 0}
+h2{font-size:14px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;border-top:4px solid var(--teal);transition:transform .12s,box-shadow .12s}
+a.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(20,32,43,.08)}
+a.card .ic{font-size:28px}
+a.card h3{margin:10px 0 0;font-size:18px}
+a.card p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+a.card .for{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--teal);background:var(--teal-soft);padding:3px 9px;border-radius:5px;display:inline-block;margin-top:12px}
+.md{columns:2;column-gap:28px;font-size:14px}
+.md a{display:block;color:var(--teal);text-decoration:none;padding:5px 0;break-inside:avoid}
+.md a:hover{text-decoration:underline}
+.note{border-left:4px solid var(--seal);background:var(--surface);border:1px solid var(--line);border-radius:0 10px 10px 0;padding:14px 18px;margin-top:24px;font-size:14px;color:var(--muted)}
+footer{padding:30px 0 70px;color:var(--faint);font-size:12.5px;font-family:var(--mono)}
+@media(max-width:560px){.md{columns:1}}
+</style></head><body><div class="wrap">
+<header>
+  <p class="eyebrow">Forensic Document Intelligence Platform</p>
+  <h1>Documentation Home</h1>
+  <p>Everything for the project in one place — built on the Python-RBAC foundation. Click a card to open it in your browser.</p>
+</header>
+
+<section>
+  <h2>Visual &amp; narrative docs</h2>
+  <div class="cards">
+    <a class="card" href="phase0-assessment.html">
+      <div class="ic">🗂️</div><h3>Phase 0 — Assessment &amp; Plan</h3>
+      <p>Architecture review, database/API plan, phased roadmap (deliverables A–H).</p>
+      <span class="for">For engineering</span>
+    </a>
+    <a class="card" href="build-spec.html">
+      <div class="ic">📁</div><h3>Build Spec (all phases)</h3>
+      <p>Code-ready tables, schemas, APIs, migrations &amp; tests — phases 1–8 in one page.</p>
+      <span class="for">For developers</span>
+    </a>
+    <a class="card" href="workflow-map.html">
+      <div class="ic">🗺️</div><h3>Workflow &amp; Analysis Map</h3>
+      <p>The visual flow — where duplicate, modification, similarity &amp; font analysis run.</p>
+      <span class="for">For everyone</span>
+    </a>
+    <a class="card" href="user-guide.html">
+      <div class="ic">🧭</div><h3>End-User Guide</h3>
+      <p>How to create a case, upload, extract, review findings and read a risk score.</p>
+      <span class="for">For end users</span>
+    </a>
+  </div>
+</section>
+
+<section>
+  <h2>Source specs (Markdown — for writing code)</h2>
+  <div class="md">
+    <a href="README.md">README — index &amp; decisions</a>
+    <a href="00-conventions.md">00 — Conventions (shared)</a>
+    <a href="phase-1-cases-and-ingestion.md">Phase 1 — Cases &amp; ingestion</a>
+    <a href="phase-2-ocr-and-extraction.md">Phase 2 — OCR &amp; extraction</a>
+    <a href="phase-3-document-forensics.md">Phase 3 — Document forensics</a>
+    <a href="phase-4-financial-and-crossdoc.md">Phase 4 — Financial &amp; risk</a>
+    <a href="phase-5-human-review.md">Phase 5 — Human review</a>
+    <a href="phase-6-rag-pinecone.md">Phase 6 — RAG &amp; Pinecone</a>
+    <a href="phase-7-copilot-and-agent.md">Phase 7 — Copilot &amp; agent</a>
+    <a href="phase-8-reporting-and-hardening.md">Phase 8 — Reporting &amp; hardening</a>
+  </div>
+  <div class="note">Markdown files open as plain text if double-clicked (Notepad). For formatting, open them in VS Code — or just use <b>build-spec.html</b> above, which contains all of them formatted.</div>
+</section>
+
+<footer>C:\Users\srihari.p\forensic-dip-plan\ · open index.html anytime</footer>
+</div></body></html>

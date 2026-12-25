@@ -1,0 +1,250 @@
+<title>Forensic DIP — Visual Workflow & Analysis Map</title>
+<style>
+  :root{
+    --ground:#ECEFF3;--surface:#FBFCFD;--panel:#E4E9EF;--panel-2:#D9E0E7;
+    --ink:#141B26;--muted:#56626F;--faint:#8793A2;--line:#CBD4DE;--line-strong:#B0BCC8;
+    --teal:#0E6A6E;--teal-soft:rgba(14,106,110,.10);
+    --blue:#2A5C9A;--blue-soft:rgba(42,92,154,.10);
+    --violet:#6B4FA0;--violet-soft:rgba(107,79,160,.10);
+    --seal:#B23A3A;--seal-soft:rgba(178,58,58,.11);
+    --green:#2E7D5B;--green-soft:rgba(46,125,91,.12);
+    --amber:#9C6A12;--amber-soft:rgba(156,106,18,.14);
+    --mono:"Cascadia Code","Cascadia Mono",ui-monospace,Consolas,Menlo,monospace;
+    --sans:system-ui,"Segoe UI",Roboto,-apple-system,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto};*{animation:none!important}}
+  body{margin:0}
+  .doc{background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+  .doc ::selection{background:var(--teal);color:#fff}
+  a{color:var(--teal)}
+
+  /* hero */
+  .hero{padding:58px 0 30px;text-align:center}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--teal);font-weight:700;margin:0}
+  .hero h1{font-weight:800;letter-spacing:-.02em;font-size:clamp(30px,5vw,48px);margin:14px auto 0;max-width:20ch;line-height:1.08}
+  .hero p{font-size:18px;color:var(--muted);max-width:60ch;margin:16px auto 0}
+
+  h2{font-weight:800;letter-spacing:-.015em;font-size:clamp(22px,3.3vw,30px);margin:0 0 4px}
+  .lede{color:var(--muted);font-size:16.5px;max-width:70ch;margin:0 0 22px}
+  section{padding:46px 0;border-top:1px solid var(--line)}
+  .sechead{display:flex;align-items:baseline;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+  .sechead .n{font-family:var(--mono);font-size:14px;color:var(--teal);font-weight:700}
+
+  /* ---- one-glance strip ---- */
+  .strip{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;justify-content:center}
+  .scard{flex:1 1 150px;min-width:140px;max-width:200px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 12px;text-align:center;position:relative}
+  .scard .ic{font-size:24px;line-height:1}
+  .scard .t{font-weight:700;font-size:13.5px;margin-top:7px}
+  .scard .s{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .scard.analyze{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-soft)}
+  .scard.risk{border-color:var(--seal);box-shadow:0 0 0 2px var(--seal-soft)}
+  .scard.human{border-color:var(--green);box-shadow:0 0 0 2px var(--green-soft)}
+  .stepno{position:absolute;top:-9px;left:-9px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--mono);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+  /* ---- vertical flow spine ---- */
+  .flow{display:flex;flex-direction:column;align-items:center;gap:0}
+  .node{width:100%;max-width:640px;background:var(--surface);border:1px solid var(--line-strong);border-radius:14px;padding:16px 20px;display:flex;gap:16px;align-items:flex-start}
+  .node .ic{font-size:26px;line-height:1;flex-shrink:0;width:44px;height:44px;border-radius:11px;background:var(--panel);display:flex;align-items:center;justify-content:center}
+  .node .nx h3{margin:0;font-size:17px;font-weight:700}
+  .node .nx p{margin:5px 0 0;font-size:13.5px;color:var(--muted);max-width:52ch}
+  .node .tag{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;color:var(--teal);background:var(--teal-soft);padding:2px 8px;border-radius:4px;margin-top:8px;display:inline-block}
+  .node.user{border-color:var(--teal);background:linear-gradient(0deg,var(--teal-soft),var(--surface))}
+  .node.risk{border-color:var(--seal)}
+  .node.risk .ic{background:var(--seal-soft)}
+  .node.human{border-color:var(--green)}
+  .node.human .ic{background:var(--green-soft)}
+  .arrow{width:2px;height:26px;background:var(--line-strong);position:relative}
+  .arrow::after{content:"";position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--line-strong)}
+  .arrow.auto::before{content:"runs automatically";position:absolute;left:14px;top:4px;font-family:var(--mono);font-size:10px;color:var(--faint);white-space:nowrap}
+
+  /* ---- analysis fan-out ---- */
+  .fan-top{max-width:640px;margin:0 auto;text-align:center;background:var(--ink);color:#fff;border-radius:14px;padding:16px 20px}
+  .fan-top h3{margin:0;font-size:18px}
+  .fan-top p{margin:5px 0 0;font-size:13px;color:#b9c6cf}
+  .split{display:flex;justify-content:center;margin:8px 0}
+  .split .brace{width:70%;max-width:560px;height:22px;border-left:2px solid var(--line-strong);border-right:2px solid var(--line-strong);border-bottom:2px solid var(--line-strong);border-radius:0 0 12px 12px;position:relative}
+  .split .brace::before{content:"";position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:2px;height:12px;background:var(--line-strong)}
+
+  .lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:10px}
+  .lane{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+  .lane .lh{padding:13px 16px;color:#fff;display:flex;align-items:center;gap:9px}
+  .lane .lh .li{font-size:19px}
+  .lane .lh b{font-size:14.5px;font-weight:700}
+  .lane .lh .ls{font-family:var(--mono);font-size:10px;opacity:.85;display:block;margin-top:1px}
+  .lane.t .lh{background:var(--teal)} .lane.b .lh{background:var(--blue)} .lane.v .lh{background:var(--violet)}
+  .lane .chips{padding:12px}
+  .chip{border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:8px;background:var(--ground)}
+  .chip:last-child{margin-bottom:0}
+  .chip .cn{font-weight:700;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .chip .cd{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .kw{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.03em;padding:2px 6px;border-radius:4px;white-space:nowrap}
+  .kw.dup{background:var(--amber-soft);color:#7a5210}
+  .kw.mod{background:var(--seal-soft);color:#8f2b2b}
+  .kw.sim{background:var(--violet-soft);color:#4e3a78}
+  .kw.font{background:var(--teal-soft);color:#0a4e51}
+
+  .converge{display:flex;justify-content:center;margin-top:4px}
+  .converge .brace{width:70%;max-width:560px;height:22px;border-left:2px solid var(--line-strong);border-right:2px solid var(--line-strong);border-top:2px solid var(--line-strong);border-radius:12px 12px 0 0;position:relative}
+  .converge .brace::after{content:"";position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);width:2px;height:12px;background:var(--line-strong)}
+
+  /* legend */
+  .legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:0 0 22px}
+  .legend .li{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
+
+  /* reference table */
+  .reftbl{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .reftbl th{background:var(--panel);text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:11px 14px}
+  .reftbl td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:top}
+  .reftbl td:first-child{font-weight:700;white-space:nowrap}
+  .reftbl .where{font-family:var(--mono);font-size:12px;color:var(--teal)}
+
+  /* branch outputs */
+  .outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .out{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;border-top:3px solid var(--teal)}
+  .out.g{border-top-color:var(--green)} .out.v{border-top-color:var(--violet)} .out.s{border-top-color:var(--seal)}
+  .out .ic{font-size:22px}.out h4{margin:7px 0 0;font-size:15px}.out p{margin:5px 0 0;font-size:13px;color:var(--muted)}
+
+  .note{border:1px solid var(--line-strong);border-left:4px solid var(--seal);background:var(--surface);border-radius:10px;padding:14px 18px;margin:24px auto 0;max-width:720px}
+  .note .h{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--seal);margin:0 0 5px}
+  .note p{margin:0;font-size:14px}
+
+  @media (max-width:760px){.lanes{grid-template-columns:1fr}}
+</style>
+
+<div class="doc">
+  <div class="wrap">
+
+    <header class="hero">
+      <p class="eyebrow">Visual Workflow &amp; Analysis Map</p>
+      <h1>How a document travels from upload to a scored finding</h1>
+      <p>Follow the path a file takes — and see exactly where duplicate detection, tamper/modification checks, similarity matching, and font analysis each run.</p>
+    </header>
+
+    <!-- ONE-GLANCE STRIP -->
+    <section style="border-top:0">
+      <div class="sechead"><span class="n">◇</span><h2>The whole journey at a glance</h2></div>
+      <div class="strip">
+        <div class="scard"><span class="stepno">1</span><div class="ic">🗂️</div><div class="t">Create case</div><div class="s">User opens an investigation</div></div>
+        <div class="scard"><span class="stepno">2</span><div class="ic">⬆️</div><div class="t">Upload &amp; preserve</div><div class="s">Hash + store original</div></div>
+        <div class="scard"><span class="stepno">3</span><div class="ic">👁️</div><div class="t">Read (OCR)</div><div class="s">Text + confidence</div></div>
+        <div class="scard"><span class="stepno">4</span><div class="ic">🔤</div><div class="t">Extract fields</div><div class="s">Totals, dates, vendor</div></div>
+        <div class="scard analyze"><span class="stepno">5</span><div class="ic">🔬</div><div class="t">Analyze</div><div class="s">Forensic + financial checks</div></div>
+        <div class="scard risk"><span class="stepno">6</span><div class="ic">📊</div><div class="t">Risk score</div><div class="s">Combine the signals</div></div>
+        <div class="scard"><span class="stepno">7</span><div class="ic">⚖️</div><div class="t">Findings</div><div class="s">Evidence-backed issues</div></div>
+        <div class="scard human"><span class="stepno">8</span><div class="ic">✅</div><div class="t">Human review</div><div class="s">Reviewer decides</div></div>
+        <div class="scard"><span class="stepno">9</span><div class="ic">📑</div><div class="t">Report</div><div class="s">Download PDF/DOCX</div></div>
+      </div>
+    </section>
+
+    <!-- VERTICAL FLOW -->
+    <section>
+      <div class="sechead"><span class="n">01</span><h2>The flow, step by step</h2></div>
+      <p class="lede">Steps 1–2 are things the user does. Everything from reading to scoring runs automatically in the background. The human comes back in at review.</p>
+
+      <div class="flow">
+        <div class="node user"><div class="ic">🗂️</div><div class="nx"><h3>User creates a case</h3><p>An investigator opens a case and becomes its owner. The case holds all documents, findings and the report.</p><span class="tag">User action</span></div></div>
+        <div class="arrow"></div>
+
+        <div class="node user"><div class="ic">⬆️</div><div class="nx"><h3>User uploads a document</h3><p>File is validated (type, size, malware), fingerprinted with SHA-256, and the original is stored read-only. A new upload of the same doc becomes a new <b>version</b>.</p><span class="tag">User action</span></div></div>
+        <div class="arrow auto"></div>
+
+        <div class="node"><div class="ic">👁️</div><div class="nx"><h3>Read the document (OCR)</h3><p>Pages are rendered to images and read into text with per-word confidence and locations.</p></div></div>
+        <div class="arrow"></div>
+
+        <div class="node"><div class="ic">🔤</div><div class="nx"><h3>Extract structured fields</h3><p>Invoice number, totals, tax, dates, vendor, PO number, bank account — each with a confidence score and the exact spot it came from. Low-confidence values are flagged, never silently trusted.</p></div></div>
+        <div class="arrow"></div>
+      </div>
+
+      <!-- ANALYSIS FAN-OUT -->
+      <div class="fan-top"><h3>🔬 Analyze — the engine runs every check</h3><p>Extracted data + the file itself feed three parallel engines. Each produces evidence-backed signals.</p></div>
+      <div class="split"><div class="brace"></div></div>
+
+      <div class="legend">
+        <span class="li"><span class="kw dup">🔁 DUPLICATE</span> duplicate detection</span>
+        <span class="li"><span class="kw mod">✎ MODIFICATION</span> edit / tamper indicators</span>
+        <span class="li"><span class="kw sim">≈ SIMILARITY</span> matching &amp; comparison</span>
+        <span class="li"><span class="kw font">🔠 FONT</span> font &amp; layout</span>
+      </div>
+
+      <div class="lanes">
+        <!-- Forensics lane -->
+        <div class="lane t">
+          <div class="lh"><span class="li">🔬</span><span><b>Document forensics</b><span class="ls">is the file itself edited?</span></span></div>
+          <div class="chips">
+            <div class="chip"><div class="cn">PDF metadata &amp; structure <span class="kw mod">✎ MOD</span></div><div class="cd">Creation/mod dates, producer, incremental revisions, hidden objects &amp; overlays.</div></div>
+            <div class="chip"><div class="cn">Font &amp; layout <span class="kw font">🔠 FONT</span></div><div class="cd">Font / size changes and odd spacing near amounts, dates, vendor — possible overlaid text.</div></div>
+            <div class="chip"><div class="cn">Visual anomaly <span class="kw mod">✎ MOD</span></div><div class="cd">Copy-paste artifacts, compression &amp; boundary oddities around values (heuristic).</div></div>
+            <div class="chip"><div class="cn">OCR-to-visual check</div><div class="cd">Does the visible total match the extracted total? Flags ambiguous digits.</div></div>
+            <div class="chip"><div class="cn">Version comparison <span class="kw sim">≈ SIM</span> <span class="kw mod">✎ MOD</span></div><div class="cd">Compares two versions: hash, field diffs (e.g. total 94,400→1,94,400), page image diff.</div></div>
+          </div>
+        </div>
+        <!-- Financial lane -->
+        <div class="lane b">
+          <div class="lh"><span class="li">🧾</span><span><b>Financial rules</b><span class="ls">do the numbers add up?</span></span></div>
+          <div class="chips">
+            <div class="chip"><div class="cn">Duplicate invoice <span class="kw dup">🔁 DUP</span></div><div class="cd">Same vendor + number, or near-identical amount &amp; date already in the case/history.</div></div>
+            <div class="chip"><div class="cn">Invoice vs PO amount</div><div class="cd">Invoice total compared to the approved purchase-order amount.</div></div>
+            <div class="chip"><div class="cn">Tax &amp; arithmetic</div><div class="cd">Subtotal + tax = total? Tax rate plausible? (rounding-aware)</div></div>
+            <div class="chip"><div class="cn">Vendor identity <span class="kw sim">≈ SIM</span></div><div class="cd">Invoice vendor vs approved/PO vendor — fuzzy, explainable match.</div></div>
+            <div class="chip"><div class="cn">Date / amount patterns</div><div class="cd">Backdated, future, sequential numbers; outlier amounts vs vendor history.</div></div>
+            <div class="chip"><div class="cn">Bank &amp; line items</div><div class="cd">Changed bank account vs approved record; line totals vs invoice total; missing fields.</div></div>
+          </div>
+        </div>
+        <!-- Cross-doc lane -->
+        <div class="lane v">
+          <div class="lh"><span class="li">🔗</span><span><b>Cross-document</b><span class="ls">does the story hold up?</span></span></div>
+          <div class="chips">
+            <div class="chip"><div class="cn">Contract → PO → Invoice → Payment</div><div class="cd">Walks the chain; flags amounts exceeding contract/PO or payments that disagree.</div></div>
+            <div class="chip"><div class="cn">Fuzzy vendor matching <span class="kw sim">≈ SIM</span></div><div class="cd">Exact / probable / uncertain — never silently merges two different vendors.</div></div>
+            <div class="chip"><div class="cn">Historical comparison <span class="kw sim">≈ SIM</span> <span class="kw dup">🔁 DUP</span></div><div class="cd">Have these invoice fields changed before? Multiple invoices for one transaction?</div></div>
+            <div class="chip"><div class="cn">Prior-version drift <span class="kw mod">✎ MOD</span></div><div class="cd">Previously submitted fields that have since changed across versions.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="converge"><div class="brace"></div></div>
+
+      <div class="flow">
+        <div class="node risk"><div class="ic">📊</div><div class="nx"><h3>Risk engine combines the signals</h3><p>All signals roll into one score (Low → Critical) with the <b>contributions shown</b>. Correlated signals aren't double-counted; missing checks lower confidence and are listed, never treated as "clean".</p></div></div>
+        <div class="arrow"></div>
+        <div class="node"><div class="ic">⚖️</div><div class="nx"><h3>Findings are created</h3><p>Each material issue becomes a finding with its evidence, and expected-vs-observed values attached.</p></div></div>
+        <div class="arrow"></div>
+        <div class="node human"><div class="ic">✅</div><div class="nx"><h3>Human review — the decision</h3><p>A reviewer confirms, dismisses as false positive, explains, or marks inconclusive — with a comment, kept as history. This is the disposition the investigation stands on.</p><span class="tag" style="color:var(--green);background:var(--green-soft)">User action</span></div></div>
+      </div>
+    </section>
+
+    <!-- WHERE EACH CHECK HAPPENS -->
+    <section>
+      <div class="sechead"><span class="n">02</span><h2>Where each kind of check runs</h2></div>
+      <p class="lede">A quick map from the terms you use to the exact stage in the pipeline.</p>
+      <table class="reftbl">
+        <thead><tr><th>Check</th><th>Runs in</th><th>What it looks for</th></tr></thead>
+        <tbody>
+          <tr><td>🔁 Duplicate analysis</td><td class="where">Financial rules + Cross-document</td><td>Same invoice submitted twice; near-identical amount/date; multiple invoices for one transaction.</td></tr>
+          <tr><td>✎ Modification / tampering</td><td class="where">Document forensics</td><td>Edited PDF metadata, added revisions, overlaid text, copy-paste artifacts, values changed between versions.</td></tr>
+          <tr><td>≈ Similarity / comparison</td><td class="where">Version comparison + Fuzzy matching</td><td>How close two documents or two vendors are; field-by-field diffs; visual page diffs.</td></tr>
+          <tr><td>🔠 Font &amp; layout analysis</td><td class="where">Document forensics</td><td>Font / size / spacing inconsistencies near amounts, dates and vendor details.</td></tr>
+          <tr><td>🧮 Financial validation</td><td class="where">Financial rules</td><td>Tax math, invoice-vs-PO amount, bank account, unusual amounts, missing fields.</td></tr>
+          <tr><td>📊 Risk scoring</td><td class="where">Risk engine</td><td>Weighs all of the above into one explainable score with contributions.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- OUTPUTS / SIDE BRANCH -->
+    <section>
+      <div class="sechead"><span class="n">03</span><h2>What you can do with a reviewed case</h2></div>
+      <p class="lede">In parallel, approved content is indexed so you can search and ask questions; at the end you generate the report.</p>
+      <div class="outs">
+        <div class="out"><div class="ic">🔎</div><h4>Search the evidence</h4><p>Case documents are indexed (Pinecone) so you can find any clause or amount instantly.</p></div>
+        <div class="out v"><div class="ic">💬</div><h4>Ask the copilot</h4><p>"Why was INV-1024 flagged?" — grounded answers that cite the exact document &amp; page.</p></div>
+        <div class="out g"><div class="ic">🤖</div><h4>Run the read-only agent</h4><p>"Investigate INV-1024" — it gathers forensic results, PO, risk and findings into a summary.</p></div>
+        <div class="out s"><div class="ic">📑</div><h4>Generate the report</h4><p>Scope, findings, evidence references, risk, and reviewer decisions — as PDF or DOCX.</p></div>
+      </div>
+
+      <div class="note"><p class="h">The constant across every box</p><p>The engine finds <b>indicators</b> and points to the evidence — it never declares a document fraudulent. A changed hash means bytes differ, not tampering; a font change is a lead, not proof. The human makes the call.</p></div>
+    </section>
+
+  </div>
+</div>

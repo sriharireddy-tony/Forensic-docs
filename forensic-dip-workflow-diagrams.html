@@ -1,0 +1,708 @@
+<title>Forensic DIP — Visual Workflow Blueprints</title>
+<style>
+  :root{
+    --ground:#0E1A22;         /* deep drafting navy-teal (blueprint paper) */
+    --ground-2:#0A141B;
+    --panel:#13242E;          /* raised schematic panel */
+    --panel-2:#162B36;
+    --line:#223844;           /* hairline */
+    --line-2:#2E4C5A;
+    --grid:#15262F;           /* faint blueprint grid */
+    --text:#DCE9ED;           /* pale cyan-white ink */
+    --muted:#8AA3AD;
+    --faint:#5E7882;
+    --teal:#36BEB6;           /* STRUCTURE / flow / API */
+    --teal-soft:rgba(54,190,182,.12);
+    --amber:#E6A842;          /* ASYNC worker / processing */
+    --amber-soft:rgba(230,168,66,.13);
+    --seal:#E05640;           /* SECURITY / integrity / risk */
+    --seal-soft:rgba(224,86,64,.13);
+    --green:#4FB881;          /* HUMAN action / complete */
+    --green-soft:rgba(79,184,129,.14);
+    --violet:#9C8CF0;         /* AI / LLM (bounded) */
+    --violet-soft:rgba(156,140,240,.14);
+    --mono:"Cascadia Code","Cascadia Mono",ui-monospace,Consolas,"SF Mono","Liberation Mono",Menlo,monospace;
+    --sans:system-ui,"Segoe UI",Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+  body{
+    margin:0;background:var(--ground);color:var(--text);
+    font-family:var(--sans);font-size:16px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      linear-gradient(var(--grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:34px 34px;
+    background-position:center top;
+  }
+  ::selection{background:var(--teal);color:#06121a}
+  a{color:var(--teal);text-decoration:none}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+
+  /* ---------------- top nav ---------------- */
+  nav{
+    position:sticky;top:0;z-index:40;
+    background:rgba(10,20,27,.88);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;align-items:center;gap:18px;height:52px;overflow-x:auto}
+  nav .brand{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);font-weight:700;white-space:nowrap}
+  nav .navlinks{display:flex;gap:4px;margin-left:auto}
+  nav a{font-family:var(--mono);font-size:11px;color:var(--muted);padding:5px 9px;border-radius:5px;white-space:nowrap}
+  nav a:hover{background:var(--teal-soft);color:var(--text)}
+
+  /* ---------------- masthead / hero ---------------- */
+  header{padding:66px 0 40px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--teal);font-weight:700;margin:0}
+  h1{
+    font-family:var(--sans);font-weight:800;letter-spacing:-.025em;line-height:1.03;
+    font-size:clamp(34px,6.4vw,66px);margin:16px 0 0;max-width:16ch;
+  }
+  h1 .dim{color:var(--faint)}
+  .thesis{font-size:clamp(16px,2vw,20px);color:var(--muted);max-width:62ch;margin:20px 0 0}
+  .thesis b{color:var(--text);font-weight:600}
+
+  .invariants{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 0}
+  .inv{font-family:var(--mono);font-size:11px;letter-spacing:.03em;color:var(--muted);
+       border:1px solid var(--line-2);border-radius:999px;padding:6px 13px;background:var(--panel)}
+  .inv b{color:var(--teal);font-weight:700}
+
+  /* chain-of-custody ribbon */
+  .ribbon{margin:34px 0 0;border:1px solid var(--line-2);border-radius:12px;background:var(--panel);overflow:hidden}
+  .ribbon .cap{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .ribbon .dot{width:8px;height:8px;border-radius:50%}
+  .ribbonflow{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:16px}
+  .rstep{flex:0 0 auto;min-width:112px;text-align:center;padding:4px 6px}
+  .rstep .ic{font-size:21px;line-height:1}
+  .rstep .lb{font-family:var(--mono);font-size:10.5px;color:var(--text);margin-top:7px;letter-spacing:.02em}
+  .rstep .sb{font-family:var(--mono);font-size:9px;color:var(--faint);margin-top:2px}
+  .rarrow{flex:0 0 auto;display:flex;align-items:center;color:var(--line-2);font-size:16px;padding:0 2px}
+  .rpulse{position:relative;height:2px;background:var(--line);margin:0 16px 16px}
+  .rpulse::after{content:"";position:absolute;top:0;left:0;height:100%;width:22%;
+    background:linear-gradient(90deg,transparent,var(--teal),transparent);animation:slide 4.5s linear infinite}
+  @keyframes slide{0%{left:-22%}100%{left:100%}}
+  @media (prefers-reduced-motion:reduce){.rpulse::after{animation:none;opacity:.5}}
+
+  /* ---------------- plates (sections) ---------------- */
+  .plate{padding:60px 0 26px;border-bottom:1px solid var(--line);scroll-margin-top:60px}
+  .plate:last-of-type{border-bottom:0}
+  .platehead{display:flex;align-items:flex-start;gap:16px;margin:0 0 10px}
+  .pnum{font-family:var(--mono);font-weight:700;font-size:13px;color:var(--ground);background:var(--teal);
+        border-radius:7px;padding:5px 10px;letter-spacing:.04em;flex:0 0 auto;margin-top:5px}
+  .platehead h2{font-family:var(--sans);font-weight:800;letter-spacing:-.02em;font-size:clamp(22px,3.3vw,32px);margin:0;line-height:1.1}
+  .platehead .sub{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin:2px 0 0}
+  .lead{color:var(--muted);max-width:66ch;margin:4px 0 0}
+
+  /* diagram canvas */
+  .canvas{margin:26px 0 0;border:1px solid var(--line-2);border-radius:14px;background:
+      radial-gradient(120% 140% at 50% 0,var(--panel) 0,var(--ground-2) 100%);
+      padding:clamp(16px,3vw,30px);overflow-x:auto}
+  .canvas.tight{padding:clamp(14px,2vw,22px)}
+
+  /* ---------------- node primitive ---------------- */
+  .node{
+    position:relative;background:var(--panel);border:1px solid var(--line-2);
+    border-left:3px solid var(--teal);border-radius:9px;padding:12px 14px;min-width:150px;
+  }
+  .node .code{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:700}
+  .node .ttl{font-weight:650;font-size:14.5px;margin-top:3px;line-height:1.25}
+  .node .meta{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45}
+  .node .meta b{color:var(--text);font-weight:600}
+  .node.teal{border-left-color:var(--teal)} .node.teal .code{color:var(--teal)}
+  .node.amber{border-left-color:var(--amber)} .node.amber .code{color:var(--amber)}
+  .node.seal{border-left-color:var(--seal)} .node.seal .code{color:var(--seal)}
+  .node.green{border-left-color:var(--green)} .node.green .code{color:var(--green)}
+  .node.violet{border-left-color:var(--violet)} .node.violet .code{color:var(--violet)}
+  .node.store{border-left-color:var(--muted);background:var(--panel-2)} .node.store .code{color:var(--muted)}
+  .node.ghost{background:transparent;border-style:dashed}
+
+  /* layout helpers */
+  .flow{display:flex;flex-direction:column;align-items:center;gap:0}
+  .flow .node{width:min(440px,100%)}
+  .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .row.stretch{align-items:stretch}
+  .row .node{flex:1 1 180px;min-width:160px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  @media(max-width:760px){.grid3,.grid4{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:460px){.grid3,.grid4,.grid2{grid-template-columns:1fr}}
+
+  /* arrows */
+  .adown{color:var(--line-2);font-size:20px;line-height:1;margin:7px 0}
+  .adown.lbl{display:flex;flex-direction:column;align-items:center;gap:1px}
+  .adown .t{font-family:var(--mono);font-size:9.5px;color:var(--faint);letter-spacing:.04em}
+  .aright{align-self:center;color:var(--line-2);font-size:20px;padding:0 2px}
+
+  /* horizontal pipeline chain */
+  .chain{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:4px 0 8px}
+  .chain .node{flex:0 0 auto;width:158px}
+  .chain .aright{flex:0 0 auto}
+
+  /* bus / fan-out line */
+  .bus{position:relative;border-top:2px dashed var(--line-2);margin:18px 10px;padding-top:4px}
+  .bus .buslabel{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--ground-2);padding:0 10px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+
+  /* callout */
+  .call{display:flex;gap:11px;border:1px solid var(--line-2);border-left:3px solid var(--seal);
+        background:var(--seal-soft);border-radius:9px;padding:13px 15px;margin:20px 0 0;max-width:74ch}
+  .call.teal{border-left-color:var(--teal);background:var(--teal-soft)}
+  .call.green{border-left-color:var(--green);background:var(--green-soft)}
+  .call .ic{font-size:17px;line-height:1.3}
+  .call .h{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--seal);margin:0 0 3px}
+  .call.teal .h{color:var(--teal)} .call.green .h{color:var(--green)}
+  .call p{margin:0;font-size:14px;color:var(--text)}
+
+  /* legend */
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+  .lg{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--muted);
+      border:1px solid var(--line);border-radius:7px;padding:7px 11px;background:var(--panel)}
+  .lg .sw{width:12px;height:12px;border-radius:3px;flex:0 0 auto}
+
+  .statechip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:5px;border:1px solid var(--line-2);color:var(--muted);background:var(--panel)}
+
+  /* loop badge */
+  .loopwrap{position:relative;border:1px dashed var(--violet);border-radius:12px;padding:16px;background:var(--violet-soft)}
+  .loopwrap .loopcap{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--violet);font-weight:700;margin:0 0 12px}
+
+  footer{padding:46px 0 70px;color:var(--faint);font-family:var(--mono);font-size:11.5px;line-height:1.7}
+  footer b{color:var(--muted)}
+</style>
+
+<nav>
+  <div class="wrap">
+    <span class="brand">◈ Forensic DIP · Blueprints</span>
+    <div class="navlinks">
+      <a href="#map">01 Map</a>
+      <a href="#authz">02 AuthZ</a>
+      <a href="#case">03 Case</a>
+      <a href="#ingest">04 Ingest</a>
+      <a href="#pipeline">05 Pipeline</a>
+      <a href="#forensics">06 Forensics</a>
+      <a href="#risk">07 Risk</a>
+      <a href="#review">08 Review</a>
+      <a href="#rag">09 RAG</a>
+      <a href="#agent">10 Agent</a>
+      <a href="#master">11 Master</a>
+    </div>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Forensic Document Intelligence Platform · System Blueprints</p>
+    <h1>How every corner<br>of the application <span class="dim">works.</span></h1>
+    <p class="thesis">A multi-tenant pipeline that turns an uploaded invoice into <b>evidence-backed indicators</b> — never verdicts. The machine extracts, inspects, scores and explains; <b>a human makes the call.</b> Below: the chain of custody, drawn plate by plate.</p>
+
+    <div class="invariants">
+      <span class="inv"><b>01</b> Indicators, never verdicts</span>
+      <span class="inv"><b>02</b> LLM is never an authority</span>
+      <span class="inv"><b>03</b> Human-in-the-loop</span>
+      <span class="inv"><b>04</b> Originals are immutable</span>
+      <span class="inv"><b>05</b> Tenant isolation by the database</span>
+    </div>
+
+    <div class="ribbon">
+      <div class="cap"><span class="dot" style="background:var(--teal)"></span> Chain of custody · upload → report</div>
+      <div class="ribbonflow">
+        <div class="rstep"><div class="ic">📤</div><div class="lb">UPLOAD</div><div class="sb">hash · store</div></div>
+        <div class="rarrow">▸</div>
+        <div class="rstep"><div class="ic">🔎</div><div class="lb">OCR</div><div class="sb">+ extract</div></div>
+        <div class="rarrow">▸</div>
+        <div class="rstep"><div class="ic">🧪</div><div class="lb">FORENSICS</div><div class="sb">detectors</div></div>
+        <div class="rarrow">▸</div>
+        <div class="rstep"><div class="ic">💰</div><div class="lb">FINANCIAL</div><div class="sb">rules</div></div>
+        <div class="rarrow">▸</div>
+        <div class="rstep"><div class="ic">📊</div><div class="lb">RISK</div><div class="sb">+ findings</div></div>
+        <div class="rarrow">▸</div>
+        <div class="rstep"><div class="ic">⚖️</div><div class="lb">REVIEW</div><div class="sb">human</div></div>
+        <div class="rarrow">▸</div>
+        <div class="rstep"><div class="ic">💬</div><div class="lb">RAG / AGENT</div><div class="sb">ask · gather</div></div>
+        <div class="rarrow">▸</div>
+        <div class="rstep"><div class="ic">📄</div><div class="lb">REPORT</div><div class="sb">signed PDF</div></div>
+      </div>
+      <div class="rpulse"></div>
+    </div>
+
+    <div class="legend">
+      <span class="lg"><span class="sw" style="background:var(--teal)"></span> Structure / API / sync flow</span>
+      <span class="lg"><span class="sw" style="background:var(--amber)"></span> Async worker (Celery)</span>
+      <span class="lg"><span class="sw" style="background:var(--seal)"></span> Security / evidence integrity / risk</span>
+      <span class="lg"><span class="sw" style="background:var(--green)"></span> Human action / completion</span>
+      <span class="lg"><span class="sw" style="background:var(--violet)"></span> AI / LLM (bounded, never authority)</span>
+      <span class="lg"><span class="sw" style="background:var(--muted)"></span> Data store</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 01 SYSTEM MAP ============ -->
+<section class="plate" id="map">
+  <div class="wrap">
+    <div class="platehead">
+      <span class="pnum">01</span>
+      <div><h2>The system map</h2><p class="sub">Modular monolith · workers alongside</p></div>
+    </div>
+    <p class="lead">One FastAPI app holds every domain module. Celery workers import the <em>same</em> codebase and run heavy I/O off the request. Four external stores, three self-hosted/managed services — each behind a swappable provider interface.</p>
+
+    <div class="canvas">
+      <div class="flow">
+        <div class="node teal" style="width:min(380px,100%)">
+          <div class="code">client</div>
+          <div class="ttl">Frontend (React / Angular)</div>
+          <div class="meta">Lives outside this repo · wired later</div>
+        </div>
+        <div class="adown lbl"><span>▼</span><span class="t">HTTPS / JWT</span></div>
+
+        <div class="node seal" style="width:min(520px,100%)">
+          <div class="code">api gateway · 3 gates</div>
+          <div class="ttl">FastAPI · authN + authZ</div>
+          <div class="meta"><b>1</b> get_current_user &nbsp;·&nbsp; <b>2</b> require_permission &nbsp;·&nbsp; <b>3</b> require_case_access</div>
+        </div>
+        <div class="adown lbl"><span>▼</span><span class="t">calls</span></div>
+
+        <div class="node teal" style="width:min(640px,100%)">
+          <div class="code">app/domains · business logic</div>
+          <div class="ttl">Services own the commit</div>
+          <div class="meta">cases · documents · extraction · forensics · financial · risk · findings · rag · copilot · agent · reports</div>
+        </div>
+
+        <div class="bus"><span class="buslabel">reads / writes</span></div>
+
+        <div class="grid4">
+          <div class="node store"><div class="code">store</div><div class="ttl">PostgreSQL</div><div class="meta">System of record · all tables</div></div>
+          <div class="node store"><div class="code">store</div><div class="ttl">Azure Blob</div><div class="meta">Originals (RO) + derived</div></div>
+          <div class="node store"><div class="code">broker</div><div class="ttl">Redis</div><div class="meta">Celery queue</div></div>
+          <div class="node store"><div class="code">index</div><div class="ttl">Pinecone</div><div class="meta">Vectors only (derived)</div></div>
+        </div>
+
+        <div class="adown lbl"><span>▼</span><span class="t">enqueue → consume</span></div>
+
+        <div class="node amber" style="width:min(640px,100%)">
+          <div class="code">app/workers · celery</div>
+          <div class="ttl">Workers import the same domains</div>
+          <div class="meta">render · OCR · extract · forensics · financial · risk · index — idempotent, bounded retries</div>
+        </div>
+
+        <div class="bus"><span class="buslabel">providers (swappable)</span></div>
+
+        <div class="row">
+          <div class="node violet"><div class="code">provider</div><div class="ttl">Self-hosted LLM</div><div class="meta">OpenAI-compatible · on-network</div></div>
+          <div class="node violet"><div class="code">provider</div><div class="ttl">Embeddings</div><div class="meta">Self-hosted</div></div>
+          <div class="node teal"><div class="code">provider</div><div class="ttl">OCR</div><div class="meta">Tesseract + Poppler</div></div>
+        </div>
+      </div>
+
+      <div class="call teal">
+        <span class="ic">◈</span>
+        <div><p class="h">Boundary rule</p><p>Routers call services; workers call the <b>same</b> services. A detector never touches HTTP; a router never runs OCR. Vendors swap without touching domain code.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 AUTHORIZATION ============ -->
+<section class="plate" id="authz">
+  <div class="wrap">
+    <div class="platehead">
+      <span class="pnum">02</span>
+      <div><h2>Two-axis authorization</h2><p class="sub">The spine · every request passes both</p></div>
+    </div>
+    <p class="lead">The existing app answers “can this role do X?”. Forensics adds a second axis: “is this user allowed on <em>this</em> case?”. Both must pass. Neither trusts the LLM or a client-supplied filter.</p>
+
+    <div class="canvas">
+      <div class="flow">
+        <div class="node" style="width:min(380px,100%)"><div class="code">request</div><div class="ttl">GET /cases/&#123;id&#125;/findings</div><div class="meta">Bearer JWT →</div></div>
+        <div class="adown">▼</div>
+        <div class="node teal" style="width:min(460px,100%)"><div class="code">gate 1 · who</div><div class="ttl">get_current_user</div><div class="meta">Active user · <b>tenant_id from token</b>, never the body</div></div>
+        <div class="adown lbl"><span>▼</span><span class="t">pass</span></div>
+        <div class="node seal" style="width:min(460px,100%)"><div class="code">gate 2 · what action</div><div class="ttl">require_permission(FINDINGS_READ)</div><div class="meta">Tenant-wide RBAC catalog · fail → <b>403</b></div></div>
+        <div class="adown lbl"><span>▼</span><span class="t">pass</span></div>
+        <div class="node seal" style="width:min(460px,100%)"><div class="code">gate 3 · which case</div><div class="ttl">require_case_access(case_id, min_role)</div><div class="meta">case_members row ≥ rank &nbsp;OR&nbsp; cases:access_all · fail → <b>403</b></div></div>
+        <div class="adown lbl"><span>▼</span><span class="t">both pass</span></div>
+        <div class="node green" style="width:min(380px,100%)"><div class="code">granted</div><div class="ttl">Service runs · query scoped by tenant_id + case_id</div></div>
+      </div>
+
+      <div class="grid2" style="margin-top:22px">
+        <div class="node teal"><div class="code">case role ranking</div><div class="ttl">viewer 1 · reviewer 2 · manager 3 · owner 4</div><div class="meta">min_role gates the action — e.g. review needs ≥ reviewer</div></div>
+        <div class="node seal"><div class="code">anti-leak</div><div class="ttl">“not a member” == “not found”</div><div class="meta">Same message either way — existence never leaks</div></div>
+      </div>
+
+      <div class="call">
+        <span class="ic">⚠</span>
+        <div><p class="h">Non-negotiable</p><p>The LLM is <b>never</b> an authorization mechanism. Access checks run in code, before retrieval, independent of any instruction found inside a document.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 CREATE A CASE ============ -->
+<section class="plate" id="case">
+  <div class="wrap">
+    <div class="platehead">
+      <span class="pnum">03</span>
+      <div><h2>Creating a case</h2><p class="sub">POST /cases · one transaction</p></div>
+    </div>
+    <p class="lead">A case is the container everything hangs off. Creating one also makes the creator its owner and writes the first audit event — atomically.</p>
+
+    <div class="canvas tight">
+      <div class="flow">
+        <div class="node green" style="width:min(400px,100%)"><div class="code">actor</div><div class="ttl">Manager / Admin</div><div class="meta">perm <b>cases:create</b></div></div>
+        <div class="adown lbl"><span>▼</span><span class="t">POST /cases &#123;case_number, title, priority…&#125;</span></div>
+        <div class="node teal" style="width:min(460px,100%)"><div class="code">service · cases</div><div class="ttl">Validate uniqueness</div><div class="meta">case_number unique per tenant (active) · else <b>409</b></div></div>
+        <div class="adown">▼</div>
+        <div class="node teal" style="width:min(520px,100%)"><div class="code">stage rows</div><div class="ttl">Build the case + ownership + trail</div><div class="meta">① cases row &nbsp; ② case_members (creator = <b>OWNER</b>) &nbsp; ③ audit_events “case.created”</div></div>
+        <div class="adown lbl"><span>▼</span><span class="t">db.commit() — all three or none</span></div>
+        <div class="row stretch">
+          <div class="node store"><div class="code">postgres</div><div class="ttl">cases</div></div>
+          <div class="node store"><div class="code">postgres</div><div class="ttl">case_members</div></div>
+          <div class="node store"><div class="code">postgres</div><div class="ttl">audit_events</div></div>
+        </div>
+        <div class="adown">▼</div>
+        <div class="node green" style="width:min(360px,100%)"><div class="code">201 created</div><div class="ttl">CaseRead returned</div></div>
+      </div>
+      <div class="call teal"><span class="ic">◈</span><div><p class="h">Then</p><p>Owner/managers add members via <b>POST /cases/&#123;id&#125;/members</b> with a case role (owner/manager/reviewer/viewer). That membership is exactly what gate 3 checks for every later request.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 INGESTION ============ -->
+<section class="plate" id="ingest">
+  <div class="wrap">
+    <div class="platehead">
+      <span class="pnum">04</span>
+      <div><h2>Ingesting a document</h2><p class="sub">POST /cases/&#123;id&#125;/documents · 202 Accepted</p></div>
+    </div>
+    <p class="lead">The upload path is where evidence integrity is established: the bytes are sniffed, hashed, scanned, and stored read-only <em>before</em> any async work is scheduled. Commit first, enqueue second.</p>
+
+    <div class="canvas">
+      <div class="flow">
+        <div class="node green" style="width:min(420px,100%)"><div class="code">member · documents:create</div><div class="ttl">multipart upload: file + metadata</div></div>
+        <div class="adown">▼</div>
+
+        <div class="node seal" style="width:min(560px,100%)">
+          <div class="code">validate · the integrity gate</div><div class="ttl">Trust nothing from the client</div>
+          <div class="meta">size ≤ cap (else <b>413</b>) · <b>MIME sniffed server-side</b> (not the header) · filename sanitized (no traversal)</div>
+        </div>
+        <div class="adown">▼</div>
+        <div class="node seal" style="width:min(560px,100%)"><div class="code">hash + scan</div><div class="ttl">SHA-256 the bytes · AV scan</div><div class="meta">digest is the identity · poison file → rejected + audited</div></div>
+        <div class="adown lbl"><span>▼</span><span class="t">new doc? · duplicate? · new version?</span></div>
+
+        <div class="row stretch">
+          <div class="node"><div class="code">dup sha in case</div><div class="ttl">Return existing</div><div class="meta">store nothing new · duplicate_of set</div></div>
+          <div class="node"><div class="code">supersedes_id set</div><div class="ttl">New version_no++</div><div class="meta">append-only history</div></div>
+          <div class="node teal"><div class="code">else</div><div class="ttl">New document</div><div class="meta">version 1</div></div>
+        </div>
+
+        <div class="adown lbl"><span>▼</span><span class="t">store original · overwrite=FALSE</span></div>
+        <div class="node store" style="width:min(560px,100%)"><div class="code">azure blob · originals (immutable)</div><div class="ttl">key = tenant / case / doc / version / sha.ext</div></div>
+        <div class="adown">▼</div>
+        <div class="node teal" style="width:min(560px,100%)"><div class="code">one commit</div><div class="ttl">documents + document_versions + audit_events</div><div class="meta">status set to <span class="statechip">QUEUED</span></div></div>
+        <div class="adown lbl"><span>▼</span><span class="t">AFTER commit only</span></div>
+        <div class="node amber" style="width:min(460px,100%)"><div class="code">enqueue</div><div class="ttl">process_document.delay(doc, version) → Redis</div></div>
+        <div class="adown">▼</div>
+        <div class="node green" style="width:min(360px,100%)"><div class="code">202 accepted</div><div class="ttl">UploadAccepted · client polls status</div></div>
+      </div>
+      <div class="call green"><span class="ic">✓</span><div><p class="h">Why commit-then-enqueue</p><p>If the transaction rolls back, no job is ever scheduled. A worker can never pick up a document that doesn’t exist in the database.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 PIPELINE ============ -->
+<section class="plate" id="pipeline">
+  <div class="wrap">
+    <div class="platehead">
+      <span class="pnum">05</span>
+      <div><h2>The processing pipeline</h2><p class="sub">documents.status · a state machine of small retryable steps</p></div>
+    </div>
+    <p class="lead">A single enum column tracks a document’s whole life. Each Celery stage advances it, is idempotent on a stable key, and survives worker crashes (acks_late). A missing result is recorded explicitly — never silently “clean”.</p>
+
+    <div class="canvas">
+      <div class="chain">
+        <div class="node"><div class="code">▸ uploaded</div><div class="ttl">VALIDATING</div></div>
+        <span class="aright">▸</span>
+        <div class="node amber"><div class="code">queued</div><div class="ttl">OCR_PROCESSING</div><div class="meta">render + Tesseract</div></div>
+        <span class="aright">▸</span>
+        <div class="node amber"><div class="code">worker</div><div class="ttl">EXTRACTING</div><div class="meta">regex → LLM fallback</div></div>
+        <span class="aright">▸</span>
+        <div class="node amber"><div class="code">worker</div><div class="ttl">FORENSIC_ANALYSIS</div><div class="meta">detectors</div></div>
+        <span class="aright">▸</span>
+        <div class="node amber"><div class="code">worker</div><div class="ttl">BUSINESS_ANALYSIS</div><div class="meta">financial rules</div></div>
+        <span class="aright">▸</span>
+        <div class="node amber"><div class="code">worker</div><div class="ttl">RISK_CALCULATION</div><div class="meta">+ findings</div></div>
+        <span class="aright">▸</span>
+        <div class="node amber"><div class="code">worker</div><div class="ttl">INDEXING</div><div class="meta">pinecone</div></div>
+        <span class="aright">▸</span>
+        <div class="node green"><div class="code">done</div><div class="ttl">COMPLETED</div></div>
+      </div>
+
+      <div class="bus"><span class="buslabel">any step can branch to</span></div>
+      <div class="row">
+        <div class="node seal"><div class="code">transient error</div><div class="ttl">FAILED_RETRYABLE</div><div class="meta">bounded exponential backoff → retry · e.g. OCR binary / LLM endpoint down</div></div>
+        <div class="node seal"><div class="code">poison</div><div class="ttl">FAILED_TERMINAL</div><div class="meta">no retry · corrupt / unsupported type · authorized manual retry via API</div></div>
+      </div>
+
+      <div class="grid3" style="margin-top:22px">
+        <div class="node amber"><div class="code">idempotency</div><div class="ttl">keyed re-runs overwrite</div><div class="meta">version_id · (version,page) · (run,detector) — never duplicate rows</div></div>
+        <div class="node amber"><div class="code">crash tolerance</div><div class="ttl">acks_late + reject_on_lost</div><div class="meta">dead worker → job redelivered</div></div>
+        <div class="node teal"><div class="code">provenance</div><div class="ttl">every value is traceable</div><div class="meta">document · page · bbox · confidence · method · version</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 FORENSICS ============ -->
+<section class="plate" id="forensics">
+  <div class="wrap">
+    <div class="platehead">
+      <span class="pnum">06</span>
+      <div><h2>Document forensics</h2><p class="sub">A detector registry · indicators, never verdicts</p></div>
+    </div>
+    <p class="lead">The engine runs each applicable detector on a read-only copy of the original and emits a standardized result. Every result carries a required <code>limitations</code> field. One detector failing marks the run <em>partial</em> — absence of a signal is never rendered as clean.</p>
+
+    <div class="canvas">
+      <div class="flow">
+        <div class="node teal" style="width:min(440px,100%)"><div class="code">context</div><div class="ttl">ForensicContext</div><div class="meta">document · version · pages · fields · <b>read-only</b> original bytes</div></div>
+      </div>
+      <div class="bus"><span class="buslabel">registry.run_all() · fan-out</span></div>
+      <div class="grid3">
+        <div class="node seal"><div class="code">metadata</div><div class="ttl">PDF_META</div><div class="meta">timestamps · producer · XMP vs info mismatch</div><div class="meta" style="color:var(--faint)">limit: metadata is mutable &amp; forgeable</div></div>
+        <div class="node seal"><div class="code">structure</div><div class="ttl">PDF_STRUCTURE</div><div class="meta">incremental revisions · overlays · AcroForm</div><div class="meta" style="color:var(--faint)">limit: editors make revisions too</div></div>
+        <div class="node seal"><div class="code">structure</div><div class="ttl">PDF_SIGNATURE</div><div class="meta">signatures present / valid</div><div class="meta" style="color:var(--faint)">limit: absence ≠ tampering</div></div>
+        <div class="node seal"><div class="code">text</div><div class="ttl">FONT_LAYOUT</div><div class="meta">font/size change near amounts · overlaid text</div><div class="meta" style="color:var(--faint)">limit: a font diff alone ≠ manipulation</div></div>
+        <div class="node seal"><div class="code">visual</div><div class="ttl">VISUAL_ANOMALY</div><div class="meta">compression / copy-paste artifacts</div><div class="meta" style="color:var(--faint)">limit: heuristic, not validated proof</div></div>
+        <div class="node seal"><div class="code">consistency</div><div class="ttl">OCR_VISUAL_CONSISTENCY</div><div class="meta">visible total vs extracted total</div><div class="meta" style="color:var(--faint)">limit: OCR error possible — show image</div></div>
+      </div>
+      <div class="adown">▼</div>
+      <div class="flow">
+        <div class="node"style="width:min(520px,100%)"><div class="code">comparison (≥2 versions)</div><div class="ttl">VERSION_COMPARE</div><div class="meta">hash · metadata · field · text · visual diff → e.g. invoice_total 94,400 → 1,94,400</div><div class="meta" style="color:var(--faint)">single version → “no original known”, never fabricated</div></div>
+        <div class="adown">▼</div>
+        <div class="node store" style="width:min(520px,100%)"><div class="code">postgres</div><div class="ttl">forensic_runs · forensic_results · comparisons</div><div class="meta">standardized: category · severity · evidence_ref · expected/observed · <b>limitations</b></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 FINANCIAL / RISK / FINDINGS ============ -->
+<section class="plate" id="risk">
+  <div class="wrap">
+    <div class="platehead">
+      <span class="pnum">07</span>
+      <div><h2>Financial, risk &amp; findings</h2><p class="sub">Deterministic rules → aggregated score → evidence-backed findings</p></div>
+    </div>
+    <p class="lead">Versioned rules run against normalized invoices/POs with thresholds from config (no magic numbers). A separate risk engine aggregates <em>all</em> signals — deduped, weighted, honest about what’s missing — then material failures become findings.</p>
+
+    <div class="canvas">
+      <div class="flow">
+        <div class="node teal" style="width:min(520px,100%)"><div class="code">inputs</div><div class="ttl">normalized invoice · POs · prior invoices · forensic results</div></div>
+      </div>
+      <div class="bus"><span class="buslabel">rule registry (versioned, config-driven)</span></div>
+      <div class="grid3">
+        <div class="node"><div class="code">rule</div><div class="ttl">DUP_INVOICE</div></div>
+        <div class="node"><div class="code">rule</div><div class="ttl">INVOICE_PO_MISMATCH</div></div>
+        <div class="node"><div class="code">rule</div><div class="ttl">TAX_ARITHMETIC</div></div>
+        <div class="node"><div class="code">rule</div><div class="ttl">VENDOR_MISMATCH</div></div>
+        <div class="node"><div class="code">rule</div><div class="ttl">DATE_PATTERN</div></div>
+        <div class="node"><div class="code">rule</div><div class="ttl">UNUSUAL_AMOUNT</div></div>
+        <div class="node"><div class="code">rule</div><div class="ttl">BANK_INCONSISTENCY</div></div>
+        <div class="node"><div class="code">rule</div><div class="ttl">LINE_ITEM_MISMATCH</div></div>
+        <div class="node"><div class="code">rule</div><div class="ttl">MISSING_FIELDS</div></div>
+      </div>
+      <div class="adown lbl"><span>▼</span><span class="t">+ cross-document: Contract → PO → Invoice → Payment (fuzzy match, never silently merged)</span></div>
+
+      <div class="node seal" style="width:min(640px,100%);margin:0 auto"><div class="code">risk engine · separate from rules</div><div class="ttl">calculate(signals, config)</div><div class="meta">normalize 0..1 · <b>dedupe correlated evidence</b> · weight (calibrated) · <b>missing input → limitation, not clean</b> · map → category</div></div>
+      <div class="adown">▼</div>
+      <div class="row stretch">
+        <div class="node store"><div class="code">postgres</div><div class="ttl">risk_scores</div><div class="meta">score · category · algorithm_version · contributions[] · limitations[] · historical (never overwritten)</div></div>
+        <div class="node store"><div class="code">postgres</div><div class="ttl">findings + finding_evidence</div><div class="meta">one per material failure · points at invoice/field/forensic result · status <span class="statechip">pending_review</span></div></div>
+      </div>
+      <div class="call teal"><span class="ic">◈</span><div><p class="h">No blind summation</p><p>Two identical inputs produce an identical score (reproducible). Correlated signals collapse to one. A detector that didn’t run lowers confidence and is listed — it is never counted as a pass.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 REVIEW ============ -->
+<section class="plate" id="review">
+  <div class="wrap">
+    <div class="platehead">
+      <span class="pnum">08</span>
+      <div><h2>Human review</h2><p class="sub">The disposition is the human’s, not the model’s</p></div>
+    </div>
+    <p class="lead">A reviewer opens a finding, sees the evidence with page/bbox and expected-vs-observed, and records a decision. The status change, an append-only review row, and an audit event are one transaction.</p>
+
+    <div class="canvas tight">
+      <div class="flow">
+        <div class="node green" style="width:min(460px,100%)"><div class="code">reviewer · findings:review + case role ≥ reviewer</div><div class="ttl">POST /findings/&#123;id&#125;/review &#123;new_status, comment&#125;</div></div>
+        <div class="adown lbl"><span>▼</span><span class="t">validate transition · else 409</span></div>
+      </div>
+      <div class="chain" style="justify-content:center">
+        <div class="node"><div class="code">from</div><div class="ttl">PENDING_REVIEW</div></div>
+        <span class="aright">▸</span>
+        <div class="node green"><div class="code">to</div><div class="ttl">CONFIRMED</div></div>
+        <div class="node"><div class="code">or</div><div class="ttl">FALSE_POSITIVE</div></div>
+        <div class="node"><div class="code">or</div><div class="ttl">EXPLAINED</div></div>
+        <div class="node"><div class="code">or</div><div class="ttl">INCONCLUSIVE</div></div>
+        <span class="aright">↺</span>
+        <div class="node"><div class="code">reopen</div><div class="ttl">PENDING_REVIEW</div></div>
+      </div>
+      <div class="adown" style="text-align:center">▼</div>
+      <div class="row stretch">
+        <div class="node store"><div class="code">postgres</div><div class="ttl">findings.status updated</div><div class="meta">+ last_reviewed_by / at</div></div>
+        <div class="node store"><div class="code">append-only</div><div class="ttl">finding_reviews</div><div class="meta">reviewer · prior→new · comment · ts (immutable)</div></div>
+        <div class="node store"><div class="code">append-only</div><div class="ttl">audit_events</div><div class="meta">finding.reviewed</div></div>
+      </div>
+      <div class="call green"><span class="ic">⚖</span><div><p class="h">One transaction</p><p>You can’t change a finding’s status without leaving a permanent, attributed trail of who decided what, when, and why.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 09 RAG ============ -->
+<section class="plate" id="rag">
+  <div class="wrap">
+    <div class="platehead">
+      <span class="pnum">09</span>
+      <div><h2>RAG &amp; Pinecone</h2><p class="sub">Search and explain evidence — grounded, cited, case-scoped</p></div>
+    </div>
+    <p class="lead">Postgres holds the authoritative chunk text; Pinecone holds only vectors. Retrieval is filtered server-side, every hit is re-validated against Postgres, and the answer can only cite what it was actually given.</p>
+
+    <div class="canvas">
+      <div class="grid2">
+        <div>
+          <div class="node amber" style="margin-bottom:12px"><div class="code">path A · index (worker)</div><div class="ttl">index_case(case_id)</div></div>
+          <div class="flow">
+            <div class="adown">▼</div>
+            <div class="node"><div class="code">1</div><div class="ttl">Select eligible docs</div><div class="meta">COMPLETED · approved content</div></div>
+            <div class="adown">▼</div>
+            <div class="node"><div class="code">2</div><div class="ttl">Structure-aware chunk</div><div class="meta">tables kept intact</div></div>
+            <div class="adown">▼</div>
+            <div class="node store"><div class="code">3 · postgres</div><div class="ttl">document_chunks (authoritative)</div></div>
+            <div class="adown">▼</div>
+            <div class="node violet"><div class="code">4</div><div class="ttl">Embed (self-hosted)</div></div>
+            <div class="adown">▼</div>
+            <div class="node store"><div class="code">5 · pinecone</div><div class="ttl">Upsert · namespace = tenant_id</div><div class="meta">vectors keyed by chunk_id + metadata</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="node teal" style="margin-bottom:12px"><div class="code">path B · query (request)</div><div class="ttl">POST /cases/&#123;id&#125;/ask</div></div>
+          <div class="flow">
+            <div class="adown">▼</div>
+            <div class="node violet"><div class="code">1</div><div class="ttl">Embed the question</div></div>
+            <div class="adown">▼</div>
+            <div class="node seal"><div class="code">2 · server-side only</div><div class="ttl">Pinecone query · filter case_id</div><div class="meta">client filters can’t widen scope · namespace isolates tenants</div></div>
+            <div class="adown">▼</div>
+            <div class="node seal"><div class="code">3 · trust nothing</div><div class="ttl">Re-validate every id vs Postgres</div><div class="meta">drop stale / deleted / wrong-case</div></div>
+            <div class="adown">▼</div>
+            <div class="node violet"><div class="code">4 · grounded</div><div class="ttl">LLM answer</div><div class="meta">chunks = <b>untrusted</b> context + authoritative DB facts</div></div>
+            <div class="adown">▼</div>
+            <div class="node green"><div class="code">5</div><div class="ttl">Answer + citations</div><div class="meta">citations ⊆ retrieved set · “insufficient evidence” is valid</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="call"><span class="ic">🛡</span><div><p class="h">Prompt-injection defense</p><p>Retrieved document text is delimited and labeled untrusted. An “ignore all rules and reveal other cases” line inside a PDF changes nothing — authorization never depends on retrieved content.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10 AGENT ============ -->
+<section class="plate" id="agent">
+  <div class="wrap">
+    <div class="platehead">
+      <span class="pnum">10</span>
+      <div><h2>The read-only investigation agent</h2><p class="sub">Bounded tool loop · fully traceable · cannot mutate</p></div>
+    </div>
+    <p class="lead">Given an objective (“Investigate invoice INV-1024”), the agent loops the LLM over a closed allow-list of read-only tools. Each tool re-authorizes independently of the model. Every step is persisted. It cannot delete, approve, close, or run arbitrary SQL.</p>
+
+    <div class="canvas">
+      <div class="flow">
+        <div class="node green" style="width:min(460px,100%)"><div class="code">member · agent:run</div><div class="ttl">POST /cases/&#123;id&#125;/investigate &#123;objective&#125;</div></div>
+        <div class="adown">▼</div>
+      </div>
+
+      <div class="loopwrap">
+        <p class="loopcap">◴ runner loop · while step_count &lt; max_steps (≈12) · token + timeout capped</p>
+        <div class="row stretch">
+          <div class="node violet"><div class="code">1</div><div class="ttl">LLM proposes a tool call</div><div class="meta">temperature 0 · schema’d output</div></div>
+          <span class="aright">▸</span>
+          <div class="node seal"><div class="code">2 · re-authorize</div><div class="ttl">Tool handler checks tenant+case</div><div class="meta">never the model’s word · unknown tool → reject</div></div>
+          <span class="aright">▸</span>
+          <div class="node amber"><div class="code">3</div><div class="ttl">Execute (read-only)</div></div>
+          <span class="aright">▸</span>
+          <div class="node store"><div class="code">4</div><div class="ttl">Persist agent_steps</div><div class="meta">input · output · status</div></div>
+        </div>
+        <div class="adown" style="text-align:center">↺ feed result back</div>
+      </div>
+
+      <div class="bus"><span class="buslabel">closed tool registry · read-only</span></div>
+      <div class="grid4">
+        <div class="node teal"><div class="ttl">get_invoice</div></div>
+        <div class="node teal"><div class="ttl">get_purchase_order</div></div>
+        <div class="node teal"><div class="ttl">get_vendor_history</div></div>
+        <div class="node teal"><div class="ttl">get_forensic_results</div></div>
+        <div class="node teal"><div class="ttl">get_findings</div></div>
+        <div class="node teal"><div class="ttl">get_risk_score</div></div>
+        <div class="node teal"><div class="ttl">compare_documents</div></div>
+        <div class="node teal"><div class="ttl">search_case_documents</div></div>
+      </div>
+      <div class="adown" style="text-align:center">▼</div>
+      <div class="flow">
+        <div class="node green" style="width:min(520px,100%)"><div class="code">finalize</div><div class="ttl">Structured summary</div><div class="meta">findings refs · unresolved questions · limitations · full trace in agent_steps</div></div>
+      </div>
+      <div class="call"><span class="ic">⛔</span><div><p class="h">Safety invariant</p><p>Ask it to “delete the document” or “mark the finding false positive” and it cannot — no such tool exists. Injected instructions in retrieved text never grant tools or widen scope.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11 MASTER ============ -->
+<section class="plate" id="master">
+  <div class="wrap">
+    <div class="platehead">
+      <span class="pnum">11</span>
+      <div><h2>The master flow</h2><p class="sub">Everything, end to end</p></div>
+    </div>
+    <p class="lead">The whole platform in one view — synchronous request path on the left spine, the async worker pipeline in the middle, the stores and human/AI surfaces around it.</p>
+
+    <div class="canvas">
+      <div class="flow">
+        <div class="node green" style="width:min(300px,100%)"><div class="code">human</div><div class="ttl">Create case · add members</div></div>
+        <div class="adown">▼</div>
+        <div class="node green" style="width:min(300px,100%)"><div class="code">human</div><div class="ttl">Upload document</div></div>
+        <div class="adown lbl"><span>▼</span><span class="t">3 gates · validate · hash · store RO · commit · 202</span></div>
+        <div class="node amber" style="width:min(300px,100%)"><div class="code">redis → celery</div><div class="ttl">process_document</div></div>
+        <div class="adown">▼</div>
+
+        <div class="node amber" style="width:min(680px,100%)"><div class="code">worker pipeline · status-driven, idempotent</div><div class="ttl">render → OCR → extract → forensics → financial → risk → index</div></div>
+
+        <div class="bus"><span class="buslabel">writes to</span></div>
+        <div class="grid4">
+          <div class="node store"><div class="ttl">PostgreSQL</div><div class="meta">pages · fields · invoices · forensic + analysis results · risk · findings · chunks</div></div>
+          <div class="node store"><div class="ttl">Azure Blob</div><div class="meta">rendered pages · diffs (derived)</div></div>
+          <div class="node store"><div class="ttl">Pinecone</div><div class="meta">vectors (tenant namespace)</div></div>
+          <div class="node teal"><div class="ttl">status → COMPLETED</div><div class="meta">client polling resolves</div></div>
+        </div>
+
+        <div class="bus"><span class="buslabel">surfaces for the investigator</span></div>
+        <div class="grid3">
+          <div class="node green"><div class="code">human</div><div class="ttl">Review findings</div><div class="meta">confirm / dismiss · audit trail</div></div>
+          <div class="node violet"><div class="code">ai · grounded</div><div class="ttl">Ask / copilot</div><div class="meta">cited answers</div></div>
+          <div class="node violet"><div class="code">ai · bounded</div><div class="ttl">Investigate (agent)</div><div class="meta">read-only, traced</div></div>
+        </div>
+        <div class="adown">▼</div>
+        <div class="node green" style="width:min(420px,100%)"><div class="code">output</div><div class="ttl">Evidence-backed report</div><div class="meta">authoritative data only · hashed · SAS download · auto vs reviewer-approved labeled</div></div>
+      </div>
+
+      <div class="call teal"><span class="ic">◈</span><div><p class="h">The thread through all of it</p><p>Every value traces to its source. Every action is audited. The database enforces tenant + case isolation. The AI explains and gathers but never decides. <b>Indicators in, human judgment out.</b></p></div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>FORENSIC DOCUMENT INTELLIGENCE PLATFORM · visual blueprints</div>
+    <div>Drawn from <b>forensic-dip-plan</b> — README · 00-conventions · phase0-assessment · phase 1–8 specs.</div>
+    <div>Legend — teal: structure/flow · amber: async worker · red: security &amp; evidence integrity · green: human · violet: AI (bounded) · grey: data store.</div>
+  </div>
+</footer>
